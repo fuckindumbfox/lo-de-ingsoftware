@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Panel{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Panel de administración</h1>
+<p class="text-body-secondary mb-4">Hola, {{ user.get_full_name|default:user.username }}.</p>
+
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'panel_students' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Alumnos</h2>
+        <p class="card-text text-body-secondary mb-0">Datos y perfiles de los alumnos.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'catalog:exercise_list' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Catálogo</h2>
+        <p class="card-text text-body-secondary mb-0">Ejercicios disponibles.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'panel_time_blocks' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Horarios</h2>
+        <p class="card-text text-body-secondary mb-0">Bloques horarios y cupos.</p>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

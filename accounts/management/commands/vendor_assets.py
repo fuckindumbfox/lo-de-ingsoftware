@@ -1,0 +1,57 @@
+"""Vendor third-party frontend assets into the static directory."""
+
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+
+ASSETS = (
+    (
+        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css",
+        Path("static") / "css" / "bootstrap.min.css",
+    ),
+    (
+        "https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js",
+        Path("static") / "js" / "htmx.min.js",
+    ),
+)
+
+
+class Command(BaseCommand):
+    help = "Download Bootstrap 5.3 CSS and HTMX 2.x into the static directory."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Overwrite files that already exist.",
+        )
+
+    def handle(self, *args, **options):
+        for url, relative_path in ASSETS:
+            target = Path(settings.BASE_DIR) / relative_path
+
+            if target.exists() and not options["force"]:
+                self.stdout.write(
+                    f"Skipping {relative_path.as_posix()} (already exists)."
+                )
+                continue
+
+            target.parent.mkdir(parents=True, exist_ok=True)
+            request = Request(
+                url,
+                headers={"User-Agent": "gym-app-vendor-assets/1.0"},
+            )
+
+            try:
+                with urlopen(request, timeout=30) as response:
+                    content = response.read().decode("utf-8")
+            except (OSError, UnicodeDecodeError, URLError) as exc:
+                raise CommandError(f"Could not download {url}: {exc}") from exc
+
+            target.write_text(content, encoding="utf-8")
+            self.stdout.write(
+                self.style.SUCCESS(f"Downloaded {relative_path.as_posix()}")
+            )

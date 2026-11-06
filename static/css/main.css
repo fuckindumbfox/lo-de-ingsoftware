@@ -1,0 +1,98 @@
+:root {
+  --gym-primary: #0f766e;
+  --gym-primary-rgb: 15, 118, 110;
+  --gym-primary-dark: #115e59;
+  --gym-primary-light: #ccfbf1;
+  --gym-accent: #f59e0b;
+  --gym-surface: #f6f7f9;
+  --gym-text: #1f2937;
+
+  --bs-primary: var(--gym-primary);
+  --bs-primary-rgb: var(--gym-primary-rgb);
+  --bs-body-bg: var(--gym-surface);
+  --bs-body-color: var(--gym-text);
+  --bs-link-color: var(--gym-primary);
+  --bs-link-hover-color: var(--gym-primary-dark);
+  --bs-border-radius: 0.75rem;
+  --bs-border-radius-lg: 1rem;
+}
+
+body {
+  background-color: var(--bs-body-bg);
+}
+
+.navbar-gym {
+  background-color: var(--gym-primary-dark);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--gym-primary);
+  --bs-btn-border-color: var(--gym-primary);
+  --bs-btn-hover-bg: var(--gym-primary-dark);
+  --bs-btn-hover-border-color: var(--gym-primary-dark);
+  --bs-btn-active-bg: var(--gym-primary-dark);
+  --bs-btn-active-border-color: var(--gym-primary-dark);
+  --bs-btn-disabled-bg: var(--gym-primary);
+  --bs-btn-disabled-border-color: var(--gym-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--gym-primary);
+  --bs-btn-border-color: var(--gym-primary);
+  --bs-btn-hover-bg: var(--gym-primary);
+  --bs-btn-hover-border-color: var(--gym-primary);
+  --bs-btn-active-bg: var(--gym-primary-dark);
+  --bs-btn-active-border-color: var(--gym-primary-dark);
+}
+
+.card {
+  border-color: rgba(var(--gym-primary-rgb), 0.14);
+}
+
+.card-link-panel {
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out,
+    transform 0.15s ease-in-out;
+}
+
+.card-link-panel:hover,
+.card-link-panel:focus-visible {
+  border-color: var(--gym-primary);
+  box-shadow: 0 0.5rem 1.5rem rgba(var(--gym-primary-rgb), 0.12);
+  transform: translateY(-2px);
+}
+
+.card-link-panel .card-title {
+  color: var(--gym-primary-dark);
+}
+
+.login-card {
+  max-width: 26rem;
+}
+
+.mobile-nav {
+  background-color: #ffffff;
+  box-shadow: 0 -0.25rem 1rem rgba(15, 23, 42, 0.08);
+}
+
+.mobile-nav .nav-link {
+  color: #6b7280;
+  font-size: 0.8125rem;
+  padding-block: 0.6rem;
+}
+
+.mobile-nav .nav-link.active {
+  color: var(--gym-primary);
+  font-weight: 600;
+}
+
+.exercise-inactive {
+  opacity: 0.55;
+}
+
+@media (max-width: 991.98px) {
+  body {
+    padding-bottom: 4.25rem;
+  }
+}

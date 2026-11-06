@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section }}{% endblock %}
+
+{% block content %}
+<div class="py-5 text-center">
+  <h1 class="h3 mb-2">{{ section }}</h1>
+  <p class="text-body-secondary mb-4">Esta sección estará disponible próximamente.</p>
+  <a class="btn btn-outline-primary" href="{% url 'home' %}">Volver al inicio</a>
+</div>
+{% endblock %}
