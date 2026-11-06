@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Cerrar bloque horario{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Cerrar bloque horario</h1>
+    <p class="text-body-secondary mb-0">
+      {{ time_block.date|date:"l d/m/Y" }} · {{ time_block.start_time|time:"H:i" }} – {{ time_block.end_time|time:"H:i" }}
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'scheduling:time_block_list' %}">Volver a horarios</a>
+</div>
+
+<div class="row">
+  <div class="col-12 col-lg-8">
+    {% if time_block.is_open %}
+      {% if reservations %}
+        <div class="alert alert-warning" role="alert">
+          <h2 class="h5 alert-heading">Este bloque tiene reservas activas</h2>
+          <p>Si lo cierras, estos alumnos se verán afectados:</p>
+          <ul class="mb-0">
+            {% for reservation in reservations %}
+              <li>
+                {{ reservation.student.get_full_name|default:reservation.student.username }}
+                {% if reservation.student.phone %}
+                  <span class="text-body-secondary">· {{ reservation.student.phone }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <div class="alert alert-info" role="status">
+          Este bloque no tiene reservas activas.
+        </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-body p-4">
+          <p class="mb-4">El bloque quedará cerrado y no aparecerá disponible para nuevas reservas.</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Confirmar cierre</button>
+            <a class="btn btn-outline-secondary" href="{% url 'scheduling:time_block_list' %}">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-secondary" role="status">
+        Este bloque ya está cerrado.
+      </div>
+      <a class="btn btn-outline-primary" href="{% url 'scheduling:time_block_list' %}">Volver a horarios</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

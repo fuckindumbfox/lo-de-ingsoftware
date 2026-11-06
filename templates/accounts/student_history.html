@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de {{ student.get_full_name|default:student.username }}{% endblock %}
+
+{% block content %}
+{% include "accounts/_student_header.html" %}
+{% include "accounts/_student_tabs.html" %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="h4 mb-1">Historial de rutinas propias</h2>
+    <p class="text-body-secondary mb-0">Rutinas que el alumno armó por su cuenta.</p>
+  </div>
+</div>
+
+{% if routines %}
+  <div class="row g-3">
+    {% for routine in routines %}
+      <div class="col-12 col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <h3 class="h6 mb-0">Rutina propia #{{ routine.pk }}</h3>
+              {% if routine.is_current %}
+                <span class="badge text-bg-success">Vigente</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Histórica</span>
+              {% endif %}
+            </div>
+            <p class="small text-body-secondary mb-3">
+              {{ routine.date_created|date:"d/m/Y H:i" }}
+              {% if routine.replaces_id %} · Reemplaza a #{{ routine.replaces_id }}{% endif %}
+            </p>
+
+            {% if routine.notes %}
+              <p>{{ routine.notes|linebreaksbr }}</p>
+            {% endif %}
+
+            <ul class="list-group list-group-flush">
+              {% for item in routine.items.all %}
+                <li class="list-group-item px-0 py-2">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="fw-semibold">{{ item.exercise.name }}</div>
+                      {% if item.exercise.description %}
+                        <div class="small text-body-secondary">{{ item.exercise.description }}</div>
+                      {% endif %}
+                    </div>
+                    <span class="text-body-secondary text-nowrap small">{{ item.sets }} series · {{ item.load }}</span>
+                  </div>
+                </li>
+              {% empty %}
+                <li class="list-group-item px-0 text-body-secondary">Sin ejercicios.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <p class="text-body-secondary mb-0">El alumno aún no ha armado rutinas propias.</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -8,7 +8,7 @@
 
 <div class="row g-3">
   <div class="col-12 col-md-4">
-    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'panel_students' %}">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'panel_student_list' %}">
       <div class="card-body">
         <h2 class="h5 card-title">Alumnos</h2>
         <p class="card-text text-body-secondary mb-0">Datos y perfiles de los alumnos.</p>
@@ -24,7 +24,7 @@
     </a>
   </div>
   <div class="col-12 col-md-4">
-    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'panel_time_blocks' %}">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'scheduling:time_block_list' %}">
       <div class="card-body">
         <h2 class="h5 card-title">Horarios</h2>
         <p class="card-text text-body-secondary mb-0">Bloques horarios y cupos.</p>

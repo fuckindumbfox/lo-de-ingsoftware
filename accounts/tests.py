@@ -1,5 +1,12 @@
+from io import StringIO
+
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+
+from catalog.models import Exercise
+from routines.models import Routine
+from scheduling.models import TimeBlock
 
 from .models import StudentProfile, User
 
@@ -153,9 +160,9 @@ class AccessControlTests(TestCase):
         self.client.force_login(self.student)
 
         for url_name in (
-            "panel_students",
+            "panel_student_list",
             "catalog:exercise_list",
-            "panel_time_blocks",
+            "scheduling:time_block_list",
         ):
             with self.subTest(url_name=url_name):
                 response = self.client.get(reverse(url_name))
@@ -164,7 +171,11 @@ class AccessControlTests(TestCase):
     def test_admin_cannot_access_student_subpages(self):
         self.client.force_login(self.admin)
 
-        for url_name in ("student_routine", "student_reservations"):
+        for url_name in (
+            "student_routine",
+            "student_routine_build",
+            "student_reservations",
+        ):
             with self.subTest(url_name=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertEqual(response.status_code, 403)
@@ -203,3 +214,192 @@ class AccessControlTests(TestCase):
         self.assertContains(response, "Mi rutina")
         self.assertContains(response, "Reservas")
         self.assertNotContains(response, "Catálogo")
+
+
+class StudentAdminViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_user(
+            username="admin-profesor",
+            password="test-pass-123",
+            role=User.Role.ADMIN,
+        )
+        cls.student = User.objects.create_user(
+            username="student-ana",
+            password="test-pass-123",
+            first_name="Ana",
+            last_name="Pérez",
+            role=User.Role.STUDENT,
+        )
+        StudentProfile.objects.create(user=cls.student, goal="Fuerza")
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def test_list_is_under_panel_alumnos(self):
+        self.assertEqual(reverse("panel_student_list"), "/panel/alumnos/")
+
+    def test_list_searches_by_name(self):
+        other = User.objects.create_user(
+            username="student-bruno",
+            password="test-pass-123",
+            first_name="Bruno",
+            last_name="Díaz",
+            role=User.Role.STUDENT,
+        )
+        StudentProfile.objects.create(user=other, goal="Resistencia")
+
+        response = self.client.get(
+            reverse("panel_student_list"),
+            {"q": "ana"},
+        )
+
+        self.assertContains(response, "Ana Pérez")
+        self.assertNotContains(response, "Bruno")
+
+    def test_create_student_with_profile_and_show_credentials_once(self):
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {
+                "first_name": "Carla Soto",
+                "phone": "+56 9 5555 1234",
+                "weight_kg": "65.50",
+                "height_cm": "165",
+                "goal": "Fuerza",
+                "injuries": "Molestia en rodilla",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        created = User.objects.get(first_name="Carla Soto")
+        self.assertEqual(created.role, User.Role.STUDENT)
+        self.assertEqual(created.phone, "+56 9 5555 1234")
+        self.assertEqual(created.username, "carla-soto")
+        self.assertEqual(created.student_profile.weight_kg, 65.50)
+        self.assertEqual(created.student_profile.height_cm, 165)
+        self.assertEqual(created.student_profile.goal, "Fuerza")
+        self.assertEqual(
+            created.student_profile.injuries,
+            "Molestia en rodilla",
+        )
+
+        credentials = self.client.session["student_credentials"]
+        self.assertEqual(credentials["username"], created.username)
+        self.assertEqual(len(credentials["password"]), 12)
+        self.assertTrue(created.check_password(credentials["password"]))
+
+        detail = self.client.get(response.url)
+        self.assertContains(detail, "Credenciales temporales")
+        self.assertContains(detail, credentials["password"])
+        self.assertNotIn("student_credentials", self.client.session)
+
+        second_view = self.client.get(response.url)
+        self.assertNotContains(second_view, credentials["password"])
+
+    def test_create_requires_a_name(self):
+        student_count = User.objects.filter(role=User.Role.STUDENT).count()
+
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {
+                "first_name": "",
+                "phone": "+56 9 5555 1234",
+                "weight_kg": "",
+                "height_cm": "",
+                "goal": "",
+                "injuries": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "El nombre del alumno es obligatorio.")
+        self.assertEqual(
+            User.objects.filter(role=User.Role.STUDENT).count(),
+            student_count,
+        )
+
+    def test_detail_tabs_render(self):
+        detail_url = reverse(
+            "panel_student_detail",
+            args=[self.student.pk],
+        )
+        routine_url = reverse(
+            "panel_student_routine",
+            args=[self.student.pk],
+        )
+        payments_url = reverse(
+            "panel_student_payments",
+            args=[self.student.pk],
+        )
+
+        response = self.client.get(detail_url)
+        self.assertTemplateUsed(response, "accounts/student_detail.html")
+        self.assertContains(response, "Cuenta")
+        self.assertContains(response, "Perfil")
+
+        response = self.client.get(routine_url)
+        self.assertTemplateUsed(response, "accounts/student_routine.html")
+        self.assertContains(response, "Rutina vigente")
+        self.assertContains(response, "Crear rutina")
+
+        response = self.client.get(payments_url)
+        self.assertTemplateUsed(response, "accounts/student_payments.html")
+        self.assertContains(response, "próximamente")
+        self.assertContains(response, "nav-link disabled")
+
+    def test_students_get_403_on_all_student_admin_views(self):
+        self.client.force_login(self.student)
+        urls = [
+            reverse("panel_student_list"),
+            reverse("panel_student_create"),
+            reverse("panel_student_detail", args=[self.student.pk]),
+            reverse("panel_student_routine", args=[self.student.pk]),
+            reverse("panel_student_payments", args=[self.student.pk]),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 403)
+
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {"first_name": "Intruso"},
+        )
+        self.assertEqual(response.status_code, 403)
+
+
+class SeedDemoCommandTests(TestCase):
+    def test_seed_demo_creates_dataset_and_prints_admin_credentials(self):
+        output = StringIO()
+
+        call_command("seed_demo", stdout=output)
+
+        printed = output.getvalue()
+        self.assertTrue(printed.isascii())
+        self.assertIn("Admin username: profesor", printed)
+        self.assertIn("Admin password: gym-demo-2026", printed)
+
+        admin = User.objects.get(username="profesor")
+        self.assertEqual(admin.role, User.Role.ADMIN)
+        self.assertTrue(admin.check_password("gym-demo-2026"))
+        self.assertEqual(User.objects.filter(role=User.Role.STUDENT).count(), 5)
+        self.assertEqual(StudentProfile.objects.count(), 5)
+        self.assertEqual(Exercise.objects.count(), 15)
+        self.assertEqual(Exercise.objects.filter(is_active=False).count(), 3)
+        self.assertEqual(
+            Routine.objects.filter(kind=Routine.Kind.ASSIGNED).count(),
+            3,
+        )
+
+        blocks = list(TimeBlock.objects.all())
+        self.assertEqual(len(blocks), 5)
+        self.assertTrue(any(block.is_open is False for block in blocks))
+        self.assertTrue(
+            any(
+                block.reservations.filter(cancelled_at__isnull=True).count()
+                >= block.capacity
+                for block in blocks
+            )
+        )
+        self.assertFalse(User.objects.filter(username__icontains="diego").exists())

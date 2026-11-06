@@ -74,9 +74,14 @@ body {
 .mobile-nav {
   background-color: #ffffff;
   box-shadow: 0 -0.25rem 1rem rgba(15, 23, 42, 0.08);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .mobile-nav .nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
   color: #6b7280;
   font-size: 0.8125rem;
   padding-block: 0.6rem;
@@ -89,6 +94,97 @@ body {
 
 .exercise-inactive {
   opacity: 0.55;
+}
+
+/* Admin desktop layout: roomy, scannable data tables. */
+.admin-container {
+  max-width: 74rem;
+}
+
+.admin-container .table-responsive {
+  overflow-x: auto;
+  background-color: #ffffff;
+  border: 1px solid rgba(var(--gym-primary-rgb), 0.14);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 0.25rem 1rem rgba(15, 23, 42, 0.04);
+}
+
+.admin-container .table {
+  margin-bottom: 0;
+}
+
+.admin-container .table > thead > tr > th {
+  padding: 0.85rem 1rem;
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-container .table > tbody > tr > td {
+  padding: 0.9rem 1rem;
+}
+
+.admin-container .table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* Student mobile layout: a 390px-first column with large tap targets. */
+.student-container {
+  max-width: 390px;
+}
+
+@media (min-width: 576px) {
+  .student-container {
+    max-width: 430px;
+  }
+}
+
+.student-container .card {
+  border-radius: 1rem;
+}
+
+.student-container .card-body {
+  padding: 1.1rem;
+}
+
+.student-container .card-link-panel .card-body {
+  padding: 1.35rem;
+}
+
+.student-container .card-title {
+  font-size: 1.1rem;
+}
+
+.student-container .btn {
+  --bs-btn-padding-y: 0.7rem;
+  --bs-btn-padding-x: 1rem;
+  min-height: 3rem;
+  font-weight: 600;
+}
+
+.student-container .btn-sm {
+  --bs-btn-padding-y: 0.6rem;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+}
+
+.student-container .form-control,
+.student-container .form-select {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+
+.student-container .badge {
+  padding: 0.5em 0.7em;
+  font-size: 0.8rem;
+}
+
+.student-container .alert {
+  border-radius: 0.9rem;
 }
 
 @media (max-width: 991.98px) {

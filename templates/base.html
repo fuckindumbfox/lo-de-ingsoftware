@@ -17,11 +17,11 @@
           <div class="d-none d-lg-flex align-items-center ms-auto">
             <div class="navbar-nav flex-row align-items-center gap-1">
               {% if user.role == "admin" %}
-                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'panel_students' %} active text-white fw-semibold{% endif %}" href="{% url 'panel_students' %}">Alumnos</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.url_name|slice:":13" == "panel_student" %} active text-white fw-semibold{% endif %}" href="{% url 'panel_student_list' %}">Alumnos</a>
                 <a class="nav-link text-white-50{% if request.resolver_match.app_name == 'catalog' %} active text-white fw-semibold{% endif %}" href="{% url 'catalog:exercise_list' %}">Catálogo</a>
-                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'panel_time_blocks' %} active text-white fw-semibold{% endif %}" href="{% url 'panel_time_blocks' %}">Horarios</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.app_name == 'scheduling' %} active text-white fw-semibold{% endif %}" href="{% url 'scheduling:time_block_list' %}">Horarios</a>
               {% else %}
-                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'student_routine' %} active text-white fw-semibold{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'student_routine' or request.resolver_match.url_name == 'student_routine_build' %} active text-white fw-semibold{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
                 <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'student_reservations' %} active text-white fw-semibold{% endif %}" href="{% url 'student_reservations' %}">Reservas</a>
               {% endif %}
             </div>
@@ -41,7 +41,7 @@
   </header>
 
   <main class="flex-grow-1 py-4">
-    <div class="container">
+    <div class="container{% if user.is_authenticated %}{% if user.role == 'student' %} student-container{% else %} admin-container{% endif %}{% endif %}">
       {% if messages %}
         {% for message in messages %}
           <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} py-2" role="alert">{{ message }}</div>
@@ -55,11 +55,11 @@
     <nav class="mobile-nav d-lg-none fixed-bottom" aria-label="Navegación principal">
       <div class="nav nav-justified">
         {% if user.role == "admin" %}
-          <a class="nav-link{% if request.resolver_match.url_name == 'panel_students' %} active{% endif %}" href="{% url 'panel_students' %}">Alumnos</a>
+          <a class="nav-link{% if request.resolver_match.url_name|slice:":13" == "panel_student" %} active{% endif %}" href="{% url 'panel_student_list' %}">Alumnos</a>
           <a class="nav-link{% if request.resolver_match.app_name == 'catalog' %} active{% endif %}" href="{% url 'catalog:exercise_list' %}">Catálogo</a>
-          <a class="nav-link{% if request.resolver_match.url_name == 'panel_time_blocks' %} active{% endif %}" href="{% url 'panel_time_blocks' %}">Horarios</a>
+          <a class="nav-link{% if request.resolver_match.app_name == 'scheduling' %} active{% endif %}" href="{% url 'scheduling:time_block_list' %}">Horarios</a>
         {% else %}
-          <a class="nav-link{% if request.resolver_match.url_name == 'student_routine' %} active{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
+          <a class="nav-link{% if request.resolver_match.url_name == 'student_routine' or request.resolver_match.url_name == 'student_routine_build' %} active{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
           <a class="nav-link{% if request.resolver_match.url_name == 'student_reservations' %} active{% endif %}" href="{% url 'student_reservations' %}">Reservas</a>
         {% endif %}
       </div>

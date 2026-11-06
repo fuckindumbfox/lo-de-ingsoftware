@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
@@ -24,12 +25,26 @@ class TimeBlock(models.Model):
     def __str__(self):
         return f"{self.date} {self.start_time:%H:%M}-{self.end_time:%H:%M}"
 
+    def clean(self):
+        super().clean()
+        if self.start_time and self.end_time and self.end_time <= self.start_time:
+            raise ValidationError(
+                {
+                    "end_time": (
+                        "La hora de término debe ser posterior a la hora de inicio."
+                    )
+                }
+            )
+
     def spots_taken(self):
         return self.reservations.filter(cancelled_at__isnull=True).count()
 
     @property
     def spots_left(self):
-        return max(self.capacity - self.spots_taken(), 0)
+        taken = getattr(self, "taken", None)
+        if taken is None:
+            taken = self.spots_taken()
+        return max(self.capacity - taken, 0)
 
 
 class Reservation(models.Model):
