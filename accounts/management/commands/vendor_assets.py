@@ -13,6 +13,10 @@ ASSETS = (
         Path("static") / "css" / "bootstrap.min.css",
     ),
     (
+        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+        Path("static") / "js" / "bootstrap.bundle.min.js",
+    ),
+    (
         "https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js",
         Path("static") / "js" / "htmx.min.js",
     ),
@@ -20,7 +24,10 @@ ASSETS = (
 
 
 class Command(BaseCommand):
-    help = "Download Bootstrap 5.3 CSS and HTMX 2.x into the static directory."
+    help = (
+        "Download Bootstrap 5.3 CSS, Bootstrap bundle JS and HTMX 2.x "
+        "into the static directory."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(

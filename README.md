@@ -5,7 +5,7 @@ Aplicación web para un gimnasio de un solo entrenador. Tiene dos roles:
 - **Administrador (admin):** el entrenador. Usa el panel de escritorio en `/panel/`.
 - **Alumno (student):** usa el área móvil en `/mi/`.
 
-El backend es Django 5.2 LTS con plantillas renderizadas en servidor, Bootstrap 5 (solo CSS) y HTMX para actualizaciones parciales. No requiere Node.js, npm ni ningún framework SPA.
+El backend es Django 5.2 LTS con plantillas renderizadas en servidor, Bootstrap 5 y HTMX para actualizaciones parciales. No requiere Node.js, npm ni ningún framework SPA.
 
 ## Requisitos
 
@@ -13,6 +13,7 @@ El backend es Django 5.2 LTS con plantillas renderizadas en servidor, Bootstrap 
 - Python 3.13 o superior (uv puede administrar la versión).
 - PostgreSQL 17 (recomendado) o SQLite como respaldo local.
 - Docker Desktop / Docker Engine solo si usarás PostgreSQL en contenedor.
+- Una clave de API de DeepSeek para el asistente de rutinas con IA.
 
 ## Configuración inicial (Linux y macOS)
 
@@ -49,9 +50,20 @@ DEBUG=True
 SECRET_KEY=dev-only-change-me
 ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
 DATABASE_URL=postgres://gym:gym@127.0.0.1:5432/gym
+DEEPSEEK_API_KEY=your_key_here
 ```
 
 Puedes partir de `.env.example`. `DATABASE_URL` es obligatorio; el respaldo SQLite solo se usa si se declara explícitamente.
+
+### Clave del asistente de IA
+
+`DEEPSEEK_API_KEY` **debe agregarse al archivo `.env`** con una clave válida de DeepSeek; sin ella el asistente responde "El asistente no está configurado. Avisa a tu profesor." y el resto de la aplicación funciona normalmente. La clave se lee con `django-environ`, nunca se escribe en el código y `.env` queda fuera de Git.
+
+```env
+DEEPSEEK_API_KEY=sk-tu-clave-de-deepseek
+```
+
+Si no tienes clave, deja la variable vacía o elimínala: la app arranca igual y solo se desactiva el chat de IA.
 
 ## Configuración en Windows
 
@@ -128,6 +140,7 @@ uv run python manage.py runserver
 | `uv sync` | Instala las dependencias del proyecto. |
 | `uv run python manage.py migrate` | Aplica las migraciones de base de datos. |
 | `uv run python manage.py seed_demo` | Borra los datos y carga la demo (admin, alumnos, ejercicios, rutinas y horarios). |
+| `uv run python manage.py vendor_assets` | Descarga Bootstrap CSS/JS y HTMX a `static/` (usa `--force` para sobrescribir). |
 | `uv run python manage.py runserver` | Levanta el servidor de desarrollo en `127.0.0.1:8000`. |
 | `uv run python manage.py test` | Ejecuta la suite de pruebas. |
 | `uv run ruff check .` | Revisa estilo y errores estáticos. |
@@ -170,11 +183,21 @@ uv run python manage.py runserver
 - **HU5 — Rutina propia:** el alumno arma su rutina con ejercicios activos y conserva el historial de versiones.
 - **HU7 — Horarios:** el admin ve los próximos bloques agrupados por fecha, crea/edita bloques y los cierra o reabre con advertencia de alumnos afectados.
 - **HU10 — Reservas:** el alumno ve bloques abiertos, cupos restantes y su estado; reserva o cancela con actualización HTMX de la tarjeta.
+- **Asistente de Rutinas con IA (DeepSeek):** en `/mi/armar-rutina/` el alumno abre un chat flotante y pide recomendaciones; el asistente recibe su perfil (objetivo, peso, altura, lesiones) y solo puede recomendar ejercicios activos del catálogo, respondiendo en español de Chile.
+
+## Asistente de Rutinas con IA (DeepSeek)
+
+- **Dónde está:** botón flotante "Asistente" en la esquina inferior derecha de `/mi/armar-rutina/`, que abre un panel lateral (offcanvas de Bootstrap).
+- **Cómo funciona:** el formulario se envía con HTMX al endpoint `student_ai_chat` y la respuesta se agrega al historial del chat sin recargar la página.
+- **Privacidad:** solo el alumno autenticado puede usarlo y la consulta viaja únicamente cuando él presiona "Pedir recomendación".
+- **Alcance:** el prompt del sistema incluye el perfil del alumno y la lista de ejercicios activos; el asistente no crea ni guarda rutinas, solo sugiere, y se recomienda validar todo con el profesor.
+- **Formato:** las respuestas llegan en Markdown y se convierten a HTML con Python-Markdown antes de mostrarse.
+- **Sin clave:** si `DEEPSEEK_API_KEY` no está configurada, el chat muestra un aviso y no llama a la API.
 
 ## Fuera de alcance
 
 - **Pagos y mensualidades:** la pestaña de pagos es solo un marcador; no hay cobros ni integración de pasarela.
-- **Chat o mensajería:** no existe comunicación directa entre entrenador y alumnos.
+- **Chat o mensajería entre personas:** no existe comunicación directa entre entrenador y alumnos; el asistente de IA no reemplaza esa conversación.
 - Notificaciones push, correo transaccional, reportes avanzados y aplicación móvil nativa tampoco forman parte de este PoC.
 
 ## Notas de arquitectura
@@ -182,5 +205,6 @@ uv run python manage.py runserver
 - Apps: `accounts`, `catalog`, `routines`, `scheduling`.
 - Los cupos se calculan siempre como `capacidad - reservas activas`; no se almacenan contadores.
 - La reserva se ejecuta dentro de `transaction.atomic()` y usa `select_for_update()` sobre el bloque en PostgreSQL para evitar sobreventa.
-- Bootstrap 5 CSS y HTMX están vendorizados en `static/`; no se usan CDNs ni el bundle JavaScript de Bootstrap.
-- La navegación funciona sin JavaScript; HTMX solo mejora la reserva y la búsqueda del catálogo.
+- Bootstrap 5 CSS, Bootstrap bundle JS y HTMX están vendorizados en `static/`; no se usan CDNs.
+- La navegación funciona sin JavaScript; HTMX mejora la reserva, la búsqueda del catálogo y el chat del asistente.
+- El asistente usa el SDK `openai` apuntando a `https://api.deepseek.com` con `model="deepseek-chat"` (`routines/services.py`); la vista `ai_chat_view` solo acepta POST de alumnos y devuelve el fragmento `chat_bubble.html`.

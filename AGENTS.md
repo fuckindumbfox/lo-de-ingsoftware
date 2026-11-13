@@ -5,9 +5,9 @@ Context: A single-trainer gym in Chile. Two roles: `admin` (the trainer, uses de
 - **Backend:** Django 5.2 LTS. Python 3.13 (managed via `uv`).
 - **Database:** PostgreSQL 17 via psycopg3. Configuration (DEBUG, SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL) must be read from a `.env` file using `django-environ`. Fallback to SQLite is allowed ONLY if explicitly set in `DATABASE_URL`.
 - **Frontend / UI:** Server-rendered Django templates. 
-- **Interactivity:** HTMX is permitted for partial page updates (vendor it in `static/js/htmx.min.js`, NO CDNs). Vanilla JS is allowed ONLY if HTMX cannot achieve the goal. No TypeScript.
+- **Interactivity:** HTMX is permitted for partial page updates (vendor it in `static/js/htmx.min.js`, NO CDNs). Vanilla JS is allowed where helpful. No TypeScript.
 - **Strictly Banned:** React, Vue, Angular, Svelte, npm, Node.js, Webpack, Vite, or any SPA bundlers.
-- **Styling:** Bootstrap 5 (CSS only, vendored in `static/css/bootstrap.min.css`). NO Bootstrap JS bundle. NO CDNs. Use `static/css/main.css` for overrides. Mobile-first and responsive. Navigation must function without JavaScript.
+- **Styling:** Bootstrap 5, vendored in `static/`. Bootstrap CSS lives in `static/css/bootstrap.min.css`; `static/js/bootstrap.bundle.min.js` IS allowed and should be used for UI interactivity (modals, collapses, dropdowns, offcanvas). NO CDNs. Use `static/css/main.css` for overrides. Mobile-first and responsive. Navigation must function without JavaScript.
 
 ## Cross-Platform Constraints (Linux, macOS, Windows)
 - Do not use bash-only scripts or Makefiles. All automation must be Python management commands or `uv run`.

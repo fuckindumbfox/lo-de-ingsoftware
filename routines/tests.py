@@ -1,10 +1,15 @@
-from django.test import TestCase
-from django.urls import reverse
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from accounts.models import User
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from openai import OpenAIError
+
+from accounts.models import StudentProfile, User
 from catalog.models import Exercise
 
 from .models import Routine, RoutineItem
+from .services import AIServiceError, get_ai_routine_advice
 
 
 def routine_post_data(items, *, notes="", total_forms=4, initial_forms=0):
@@ -448,3 +453,213 @@ class AdminStudentHistoryTests(TestCase):
         self.assertContains(response, "Vigente")
         self.assertContains(response, "Histórica")
         self.assertNotContains(response, "Sentadilla")
+
+
+class AIChatViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_user(
+            username="admin-profesor",
+            password="test-pass-123",
+            role=User.Role.ADMIN,
+        )
+        cls.student = User.objects.create_user(
+            username="student-ai",
+            password="test-pass-123",
+        )
+        cls.profile = StudentProfile.objects.create(
+            user=cls.student,
+            goal="Ganar fuerza",
+            weight_kg="70.00",
+            height_cm=175,
+            injuries="Molestia de rodilla",
+        )
+        Exercise.objects.create(name="Sentadilla")
+        Exercise.objects.create(name="Press banca", is_active=False)
+
+    def setUp(self):
+        self.client.force_login(self.student)
+
+    @patch("routines.views.get_ai_routine_advice")
+    def test_ai_chat_view_returns_advice_fragment(self, mock_advice):
+        mock_advice.return_value = "Te recomiendo sentadilla."
+
+        response = self.client.post(
+            reverse("student_ai_chat"),
+            {"message": "Quiero ganar fuerza"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "routines/partials/chat_bubble.html",
+        )
+        self.assertContains(response, "Te recomiendo sentadilla.")
+        self.assertContains(response, "Quiero ganar fuerza")
+        self.assertNotContains(response, "<html")
+
+        mock_advice.assert_called_once()
+        profile, message = mock_advice.call_args.args
+        self.assertEqual(profile, self.profile)
+        self.assertEqual(message, "Quiero ganar fuerza")
+
+    def test_routine_build_page_contains_the_ai_chat_controls(self):
+        response = self.client.get(reverse("student_routine_build"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            reverse("student_routine_build"),
+            "/mi/armar-rutina/",
+        )
+        self.assertContains(response, 'id="chat-history"')
+        self.assertContains(response, 'id="ai-chat-message"')
+        self.assertContains(response, 'hx-target="#chat-history"')
+        self.assertContains(response, 'hx-swap="beforeend"')
+        self.assertContains(
+            response,
+            f'hx-post="{reverse("student_ai_chat")}"',
+        )
+        self.assertContains(response, "Pedir recomendación")
+        self.assertContains(response, "js/ai-chat.js")
+        self.assertContains(response, "ai-chat-fab")
+        self.assertContains(response, 'data-bs-toggle="offcanvas"')
+        self.assertContains(response, 'data-bs-target="#ai-chat-offcanvas"')
+        self.assertContains(
+            response, 'class="offcanvas offcanvas-end ai-chat-offcanvas"'
+        )
+        self.assertContains(response, 'data-bs-dismiss="offcanvas"')
+        self.assertContains(response, "js/bootstrap.bundle.min.js")
+
+    @patch("routines.views.get_ai_routine_advice")
+    def test_ai_markdown_is_rendered_as_html(self, mock_advice):
+        mock_advice.return_value = "**Fuerza**\n\n- Sentadilla\n- Remo con barra"
+
+        response = self.client.post(
+            reverse("student_ai_chat"),
+            {"message": "Quiero ganar fuerza"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<strong>Fuerza</strong>")
+        self.assertContains(response, "<li>Sentadilla</li>")
+        self.assertNotContains(response, "**Fuerza**")
+
+    @patch("routines.views.get_ai_routine_advice")
+    def test_empty_message_does_not_call_the_ai(self, mock_advice):
+        response = self.client.post(
+            reverse("student_ai_chat"),
+            {"message": "   "},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Escribe una consulta para el asistente.")
+        mock_advice.assert_not_called()
+
+    @patch("routines.views.get_ai_routine_advice")
+    def test_ai_error_is_shown_in_the_fragment(self, mock_advice):
+        mock_advice.side_effect = AIServiceError("request_failed")
+
+        response = self.client.post(
+            reverse("student_ai_chat"),
+            {"message": "Quiero una rutina"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "No pudimos obtener una respuesta del asistente.",
+        )
+
+    def test_admin_cannot_use_the_ai_chat(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            reverse("student_ai_chat"),
+            {"message": "Quiero una rutina"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+
+class AIServiceTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.student = User.objects.create_user(
+            username="student-service-ai",
+            password="test-pass-123",
+        )
+        cls.profile = StudentProfile.objects.create(
+            user=cls.student,
+            goal="Ganar fuerza",
+            weight_kg="70.00",
+            height_cm=175,
+            injuries="Molestia de rodilla",
+        )
+        Exercise.objects.create(name="Sentadilla")
+        Exercise.objects.create(name="Press banca", is_active=False)
+
+    def _completion(self, content="Entrena con sentadilla."):
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=content))]
+        )
+
+    @override_settings(DEEPSEEK_API_KEY="test-key")
+    @patch("routines.services.OpenAI")
+    def test_uses_deepseek_chat_model_and_exact_spanish_system_prompt(
+        self, mock_openai
+    ):
+        mock_openai.return_value.chat.completions.create.return_value = (
+            self._completion()
+        )
+
+        advice = get_ai_routine_advice(self.profile, "Quiero ganar fuerza")
+
+        self.assertEqual(advice, "Entrena con sentadilla.")
+        mock_openai.assert_called_once_with(
+            api_key="test-key",
+            base_url="https://api.deepseek.com",
+        )
+
+        create = mock_openai.return_value.chat.completions.create
+        create.assert_called_once()
+        kwargs = create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "deepseek-chat")
+        self.assertEqual(
+            kwargs["messages"][0],
+            {
+                "role": "system",
+                "content": (
+                    "Eres un entrenador personal chileno. "
+                    "Perfil del alumno: objetivo: Ganar fuerza, "
+                    "peso: 70.00 kg, altura: 175 cm, "
+                    "lesiones: Molestia de rodilla. "
+                    "REGLA ESTRICTA: Solo puedes recomendar ejercicios de "
+                    "esta lista: Sentadilla. "
+                    "Responde breve, motivador y en español de Chile."
+                ),
+            },
+        )
+        self.assertEqual(
+            kwargs["messages"][1],
+            {"role": "user", "content": "Quiero ganar fuerza"},
+        )
+        self.assertNotIn("Press banca", kwargs["messages"][0]["content"])
+
+    @override_settings(DEEPSEEK_API_KEY="")
+    def test_missing_api_key_raises_service_error(self):
+        with self.assertRaises(AIServiceError) as ctx:
+            get_ai_routine_advice(self.profile, "Hola")
+
+        self.assertEqual(ctx.exception.code, "missing_api_key")
+
+    @override_settings(DEEPSEEK_API_KEY="test-key")
+    @patch("routines.services.OpenAI")
+    def test_openai_failure_raises_request_failed(self, mock_openai):
+        mock_openai.return_value.chat.completions.create.side_effect = OpenAIError(
+            "boom"
+        )
+
+        with self.assertRaises(AIServiceError) as ctx:
+            get_ai_routine_advice(self.profile, "Hola")
+
+        self.assertEqual(ctx.exception.code, "request_failed")

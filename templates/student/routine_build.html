@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Armar mi rutina{% endblock %}
 
@@ -85,4 +86,56 @@
     </form>
   </div>
 </div>
+
+<div class="ai-chat-spacer" aria-hidden="true"></div>
+
+<button type="button"
+        class="btn btn-primary ai-chat-fab"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#ai-chat-offcanvas"
+        aria-controls="ai-chat-offcanvas"
+        aria-label="Abrir el asistente AI">
+  <span class="ai-chat-fab-icon" aria-hidden="true">AI</span>
+  <span class="d-none d-sm-inline">Asistente</span>
+</button>
+
+<div class="offcanvas offcanvas-end ai-chat-offcanvas"
+     tabindex="-1"
+     id="ai-chat-offcanvas"
+     aria-labelledby="ai-chat-offcanvas-label">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5 mb-0" id="ai-chat-offcanvas-label">Asistente AI</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <p class="small text-body-secondary mb-3">
+      Pídele una recomendación a tu asistente. Solo usará ejercicios activos del catálogo.
+    </p>
+
+    <div id="chat-history" class="chat-history mb-3" aria-live="polite"></div>
+
+    <form id="ai-chat-form"
+          class="mt-auto"
+          method="post"
+          action="{% url 'student_ai_chat' %}"
+          hx-post="{% url 'student_ai_chat' %}"
+          hx-target="#chat-history"
+          hx-swap="beforeend">
+      {% csrf_token %}
+      <label class="form-label" for="ai-chat-message">Tu consulta</label>
+      <input type="text"
+             class="form-control mb-2"
+             id="ai-chat-message"
+             name="message"
+             placeholder="Ej. Quiero una rutina de 3 días para ganar fuerza"
+             autocomplete="off"
+             required>
+      <button type="submit" class="btn btn-primary w-100">Pedir recomendación</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/ai-chat.js' %}" defer></script>
 {% endblock %}

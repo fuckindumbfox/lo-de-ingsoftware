@@ -187,6 +187,72 @@ body {
   border-radius: 0.9rem;
 }
 
+.ai-chat-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  z-index: 1035;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: 0 0.75rem 1.75rem rgba(15, 23, 42, 0.24);
+}
+
+.ai-chat-fab-icon {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ai-chat-offcanvas {
+  --bs-offcanvas-width: 26rem;
+}
+
+.ai-chat-offcanvas .chat-history {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.ai-chat-offcanvas .chat-history:empty::before {
+  content: "Aún no hay mensajes. Escribe tu consulta para empezar.";
+  display: block;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.ai-chat-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-chat-markdown ul,
+.ai-chat-markdown ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.ai-chat-spacer {
+  height: 4.5rem;
+}
+
+.chat-history {
+  max-height: 22rem;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 992px) {
+  .ai-chat-fab {
+    right: 1.75rem;
+    bottom: 1.5rem;
+  }
+
+  .ai-chat-spacer {
+    height: 3.5rem;
+  }
+}
+
 @media (max-width: 991.98px) {
   body {
     padding-bottom: 4.25rem;

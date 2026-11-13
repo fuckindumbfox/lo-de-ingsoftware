@@ -1,6 +1,8 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
+from routines import views as routines_views
+
 from . import views
 
 urlpatterns = [
@@ -49,9 +51,14 @@ urlpatterns = [
         name="student_routine",
     ),
     path(
-        "mi/routine/armar/",
+        "mi/armar-rutina/",
         views.student_routine_build,
         name="student_routine_build",
+    ),
+    path(
+        "mi/routine/ai/",
+        routines_views.ai_chat_view,
+        name="student_ai_chat",
     ),
     path(
         "mi/reservas/",
