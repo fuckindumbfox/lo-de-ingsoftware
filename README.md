@@ -49,11 +49,14 @@ El archivo `.env` (ignorado por Git) debe definir:
 DEBUG=True
 SECRET_KEY=dev-only-change-me
 ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
-DATABASE_URL=postgres://gym:gym@127.0.0.1:5432/gym
 DEEPSEEK_API_KEY=your_key_here
-```
 
-Puedes partir de `.env.example`. `DATABASE_URL` es obligatorio; el respaldo SQLite solo se usa si se declara explícitamente.
+# Opción A: Para usuarios con Docker o PostgreSQL nativo
+DATABASE_URL=postgres://gym:gym@127.0.0.1:5432/gym
+
+# Opción B: Respaldo para Windows si no puedes usar Postgres (descomenta esta línea y borra la anterior)
+# DATABASE_URL=sqlite:///db.sqlite3
+```
 
 ### Clave del asistente de IA
 
