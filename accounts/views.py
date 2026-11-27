@@ -11,15 +11,18 @@ from django.views.generic import TemplateView
 
 from routines.forms import RoutineForm, RoutineItemFormSet
 from routines.models import Routine
-from routines.services import create_routine_version
+from routines.services import (
+    create_routine_version,
+    group_workout_logs_by_week,
+)
 from scheduling.models import Reservation, TimeBlock
 from scheduling.services import BookingError, book_block, cancel_reservation
 
 from .decorators import admin_required, student_required
 from .forms import SpanishAuthenticationForm, StudentCreateForm
 from .mixins import AdminRequiredMixin, StudentRequiredMixin
-from .models import User
-from .services import create_student
+from .models import StudentActivityLog, User
+from .services import create_student, log_activity
 
 STUDENT_CREDENTIALS_SESSION_KEY = "student_credentials"
 
@@ -181,6 +184,12 @@ def panel_student_routine(request, pk):
                 notes=form.cleaned_data["notes"],
                 items=items,
             )
+            log_activity(
+                student=student,
+                actor=request.user,
+                action_type=StudentActivityLog.ActionType.ROUTINE_ASSIGNED,
+                description=f"Rutina asignada (versión #{routine.pk}).",
+            )
             messages.success(
                 request,
                 f"Rutina guardada como versión #{routine.pk}.",
@@ -209,10 +218,21 @@ def panel_student_history(request, pk):
     routines = student.routines.filter(kind=Routine.Kind.SELF).prefetch_related(
         "items__exercise"
     )
+    weeks = group_workout_logs_by_week(
+        student.workout_logs.prefetch_related("entries__exercise")
+    )
+    activity_logs = student.activity_logs.select_related("actor")
     return render(
         request,
         "accounts/student_history.html",
-        {"student": student, "routines": routines, "active_tab": "historial"},
+        {
+            "student": student,
+            "routines": routines,
+            "weeks": weeks,
+            "sessions_count": sum(len(week["logs"]) for week in weeks),
+            "activity_logs": activity_logs,
+            "active_tab": "historial",
+        },
     )
 
 
@@ -271,6 +291,14 @@ def student_routine_build(request):
                 notes=form.cleaned_data["notes"],
                 items=items,
                 kind=Routine.Kind.SELF,
+            )
+            log_activity(
+                student=request.user,
+                actor=request.user,
+                action_type=(StudentActivityLog.ActionType.ROUTINE_SELF_CREATED),
+                description=(
+                    f"El alumno creó una rutina propia (versión #{routine.pk})."
+                ),
             )
             messages.success(
                 request,

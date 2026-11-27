@@ -1,0 +1,63 @@
+{% if weeks %}
+  <div class="accordion logbook-accordion" id="logbook-weeks">
+    {% for week in weeks %}
+      <div class="accordion-item">
+        <h4 class="accordion-header" id="week-heading-{{ forloop.counter }}">
+          <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#week-panel-{{ forloop.counter }}"
+                  aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                  aria-controls="week-panel-{{ forloop.counter }}">
+            <span class="fw-semibold">{{ week.label }}</span>
+            <span class="badge text-bg-secondary ms-2">
+              {{ week.logs|length }} día{{ week.logs|length|pluralize:"s" }}
+            </span>
+          </button>
+        </h4>
+        <div id="week-panel-{{ forloop.counter }}"
+             class="accordion-collapse collapse{% if forloop.first %} show{% endif %}"
+             aria-labelledby="week-heading-{{ forloop.counter }}">
+          <div class="accordion-body">
+            {% for log in week.logs %}
+              <article class="notebook-sheet mb-3">
+                <header class="notebook-sheet-header">
+                  <div>
+                    <p class="notebook-sheet-name mb-1">
+                      {{ student.get_full_name|default:student.username }}
+                    </p>
+                    <p class="notebook-sheet-date mb-0">
+                      {{ log.date|date:"l j \d\e F \d\e Y" }}
+                    </p>
+                  </div>
+                  <span class="badge text-bg-light notebook-sheet-weight">
+                    Peso: {% if log.recorded_weight_kg %}{{ log.recorded_weight_kg|floatformat:"-2" }} kg{% else %}—{% endif %}
+                  </span>
+                </header>
+
+                {% if log.notes %}
+                  <p class="notebook-sheet-notes small mb-2">{{ log.notes }}</p>
+                {% endif %}
+
+                <ul class="notebook-lines list-unstyled mb-0">
+                  {% for entry in log.entries.all %}
+                    <li class="notebook-line">
+                      {{ entry.display_name }} &mdash;
+                      <strong>{{ entry.sets_reps }} = {{ entry.load }}</strong>
+                    </li>
+                  {% empty %}
+                    <li class="text-body-secondary small">Sin ejercicios registrados.</li>
+                  {% endfor %}
+                </ul>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary mb-0">
+    Todavía no hay sesiones registradas para este alumno.
+  </p>
+{% endif %}

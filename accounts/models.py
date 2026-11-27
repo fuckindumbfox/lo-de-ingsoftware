@@ -44,3 +44,64 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return f"Perfil de {self.user}"
+
+
+class StudentActivityLog(models.Model):
+    class ActionType(models.TextChoices):
+        ROUTINE_ASSIGNED = "routine_assigned", "Rutina asignada"
+        ROUTINE_SELF_CREATED = "routine_self_created", "Rutina propia creada"
+        BOOKING_CREATED = "booking_created", "Reserva creada"
+        BOOKING_CANCELED = "booking_canceled", "Reserva cancelada"
+        WORKOUT_LOGGED = "workout_logged", "Bitácora registrada"
+        PROFILE_UPDATED = "profile_updated", "Perfil actualizado"
+
+    BADGE_CLASSES = {
+        ActionType.ROUTINE_ASSIGNED: "text-bg-primary",
+        ActionType.ROUTINE_SELF_CREATED: "text-bg-info",
+        ActionType.BOOKING_CREATED: "text-bg-success",
+        ActionType.BOOKING_CANCELED: "text-bg-warning",
+        ActionType.WORKOUT_LOGGED: "text-bg-dark",
+        ActionType.PROFILE_UPDATED: "text-bg-secondary",
+    }
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="activity_logs",
+        verbose_name="alumno",
+    )
+    actor = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="activity_actions",
+        verbose_name="realizado por",
+    )
+    action_type = models.CharField(
+        "tipo de acción",
+        max_length=32,
+        choices=ActionType.choices,
+    )
+    description = models.CharField("descripción", max_length=255)
+    created_at = models.DateTimeField("registrado el", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "registro de actividad"
+        verbose_name_plural = "registros de actividad"
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.student} - {self.get_action_type_display()}"
+
+    @property
+    def badge_class(self):
+        return self.BADGE_CLASSES.get(self.action_type, "text-bg-secondary")
+
+    @property
+    def actor_label(self):
+        if self.actor_id is None:
+            return "Sistema"
+        if self.actor.role == User.Role.ADMIN:
+            return "Entrenador"
+        return "Alumno"

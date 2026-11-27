@@ -232,6 +232,91 @@ body {
   margin-bottom: 0.5rem;
 }
 
+.logbook-accordion .accordion-button {
+  font-size: 0.95rem;
+}
+
+.notebook-sheet {
+  background-color: #fffdf7;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-left: 4px solid var(--gym-primary);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+}
+
+.notebook-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.18);
+  margin-bottom: 0.6rem;
+}
+
+.notebook-sheet-name {
+  font-weight: 700;
+  color: var(--gym-text);
+}
+
+.notebook-sheet-date {
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+  text-transform: capitalize;
+}
+
+.notebook-sheet-weight {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  font-weight: 600;
+}
+
+.notebook-sheet-notes {
+  color: var(--bs-secondary-color);
+  font-style: italic;
+}
+
+.notebook-line {
+  padding-block: 0.25rem;
+  border-bottom: 1px dotted rgba(15, 23, 42, 0.12);
+  font-size: 0.9rem;
+}
+
+.notebook-line:last-child {
+  border-bottom: 0;
+}
+
+.activity-timeline {
+  position: relative;
+  margin-left: 0.5rem;
+  padding-left: 0;
+  border-left: 2px solid rgba(15, 23, 42, 0.1);
+}
+
+.activity-item {
+  position: relative;
+  padding-left: 1.1rem;
+  padding-bottom: 1rem;
+}
+
+.activity-item:last-child {
+  padding-bottom: 0;
+}
+
+.activity-dot {
+  position: absolute;
+  left: -0.31rem;
+  top: 0.35rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--gym-primary);
+}
+
+.activity-body p {
+  color: var(--gym-text);
+}
+
 .ai-chat-spacer {
   height: 4.5rem;
 }

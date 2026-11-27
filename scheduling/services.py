@@ -1,7 +1,14 @@
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.models import StudentActivityLog
+from accounts.services import log_activity
+
 from .models import Reservation, TimeBlock
+
+
+def _block_label(block):
+    return f"{block.date:%d/%m/%Y} de {block.start_time:%H:%M} a {block.end_time:%H:%M}"
 
 
 class BookingError(Exception):
@@ -30,7 +37,16 @@ def book_block(*, student, block):
     if locked_block.spots_taken() >= locked_block.capacity:
         raise BookingError("full")
 
-    return Reservation.objects.create(student=student, block=locked_block)
+    reservation = Reservation.objects.create(student=student, block=locked_block)
+    log_activity(
+        student=student,
+        actor=student,
+        action_type=StudentActivityLog.ActionType.BOOKING_CREATED,
+        description=(
+            f"Reserva creada para el bloque del {_block_label(locked_block)}."
+        ),
+    )
+    return reservation
 
 
 @transaction.atomic
@@ -50,4 +66,10 @@ def cancel_reservation(*, student, block):
 
     reservation.cancelled_at = timezone.now()
     reservation.save(update_fields=["cancelled_at"])
+    log_activity(
+        student=student,
+        actor=student,
+        action_type=StudentActivityLog.ActionType.BOOKING_CANCELED,
+        description=(f"Reserva cancelada del bloque del {_block_label(block)}."),
+    )
     return reservation

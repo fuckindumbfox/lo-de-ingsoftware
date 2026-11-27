@@ -5,10 +5,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from catalog.models import Exercise
-from routines.models import Routine
+from routines.models import Routine, WorkoutLog
 from scheduling.models import TimeBlock
 
-from .models import StudentProfile, User
+from .models import StudentActivityLog, StudentProfile, User
 
 
 class UserModelTests(TestCase):
@@ -385,12 +385,24 @@ class SeedDemoCommandTests(TestCase):
         self.assertTrue(admin.check_password("gym-demo-2026"))
         self.assertEqual(User.objects.filter(role=User.Role.STUDENT).count(), 5)
         self.assertEqual(StudentProfile.objects.count(), 5)
-        self.assertEqual(Exercise.objects.count(), 15)
+        self.assertEqual(Exercise.objects.count(), 16)
         self.assertEqual(Exercise.objects.filter(is_active=False).count(), 3)
         self.assertEqual(
             Routine.objects.filter(kind=Routine.Kind.ASSIGNED).count(),
             3,
         )
+
+        logs = WorkoutLog.objects.all()
+        self.assertGreaterEqual(logs.count(), 9)
+        self.assertTrue(all(log.entries.exists() for log in logs))
+
+        activity = StudentActivityLog.objects.all()
+        self.assertGreaterEqual(activity.count(), 10)
+        for action_type in StudentActivityLog.ActionType:
+            self.assertTrue(
+                activity.filter(action_type=action_type).exists(),
+                action_type,
+            )
 
         blocks = list(TimeBlock.objects.all())
         self.assertEqual(len(blocks), 5)
@@ -403,3 +415,56 @@ class SeedDemoCommandTests(TestCase):
             )
         )
         self.assertFalse(User.objects.filter(username__icontains="diego").exists())
+
+
+class StudentActivityLogModelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_user(
+            username="admin-actividad",
+            password="test-pass-123",
+            role=User.Role.ADMIN,
+        )
+        cls.student = User.objects.create_user(
+            username="student-actividad",
+            password="test-pass-123",
+        )
+
+    def test_actor_label_distinguishes_trainer_from_student(self):
+        trainer_event = StudentActivityLog.objects.create(
+            student=self.student,
+            actor=self.admin,
+            action_type=StudentActivityLog.ActionType.ROUTINE_ASSIGNED,
+            description="Rutina asignada (versión #1).",
+        )
+        student_event = StudentActivityLog.objects.create(
+            student=self.student,
+            actor=self.student,
+            action_type=StudentActivityLog.ActionType.ROUTINE_SELF_CREATED,
+            description="El alumno creó una rutina propia (versión #1).",
+        )
+
+        self.assertEqual(trainer_event.actor_label, "Entrenador")
+        self.assertEqual(student_event.actor_label, "Alumno")
+
+    def test_actor_is_optional_and_defaults_to_system(self):
+        event = StudentActivityLog.objects.create(
+            student=self.student,
+            action_type=StudentActivityLog.ActionType.PROFILE_UPDATED,
+            description="Perfil actualizado.",
+        )
+
+        self.assertEqual(event.actor_label, "Sistema")
+        self.assertIsNotNone(event.created_at)
+
+    def test_each_action_type_has_a_badge_and_spanish_label(self):
+        for action_type, label in StudentActivityLog.ActionType.choices:
+            with self.subTest(action_type=action_type):
+                event = StudentActivityLog(
+                    student=self.student,
+                    action_type=action_type,
+                    description="Evento de prueba.",
+                )
+                self.assertTrue(event.badge_class.startswith("text-bg-"))
+                event.full_clean()
+                self.assertEqual(str(event), f"{self.student} - {label}")

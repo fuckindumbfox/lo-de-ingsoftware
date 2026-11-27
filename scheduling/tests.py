@@ -6,7 +6,7 @@ from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import User
+from accounts.models import StudentActivityLog, User
 
 from .models import Reservation, TimeBlock
 from .services import BookingError, book_block, cancel_reservation
@@ -437,6 +437,47 @@ class BookingServiceTests(TestCase):
             cancel_reservation(student=self.student, block=self.block)
 
         self.assertEqual(raised.exception.code, "not_booked")
+
+    def test_book_block_logs_student_activity(self):
+        book_block(student=self.student, block=self.block)
+
+        event = StudentActivityLog.objects.get(
+            student=self.student,
+            action_type=StudentActivityLog.ActionType.BOOKING_CREATED,
+        )
+        self.assertEqual(event.actor, self.student)
+        self.assertIn(
+            self.block.date.strftime("%d/%m/%Y"),
+            event.description,
+        )
+        self.assertIn(
+            self.block.start_time.strftime("%H:%M"),
+            event.description,
+        )
+
+    def test_failed_booking_does_not_log_activity(self):
+        self.block.is_open = False
+        self.block.save(update_fields=["is_open"])
+
+        with self.assertRaises(BookingError):
+            book_block(student=self.student, block=self.block)
+
+        self.assertFalse(StudentActivityLog.objects.exists())
+
+    def test_cancel_reservation_logs_student_activity(self):
+        book_block(student=self.student, block=self.block)
+
+        cancel_reservation(student=self.student, block=self.block)
+
+        event = StudentActivityLog.objects.get(
+            student=self.student,
+            action_type=StudentActivityLog.ActionType.BOOKING_CANCELED,
+        )
+        self.assertEqual(event.actor, self.student)
+        self.assertIn(
+            self.block.date.strftime("%d/%m/%Y"),
+            event.description,
+        )
 
 
 class StudentReservationViewTests(TestCase):

@@ -2,7 +2,17 @@ from django.db import transaction
 from django.utils.crypto import get_random_string
 from django.utils.text import slugify
 
-from .models import StudentProfile, User
+from .models import StudentActivityLog, StudentProfile, User
+
+
+def log_activity(*, student, actor, action_type, description):
+    """Append an event to the student's activity timeline."""
+    return StudentActivityLog.objects.create(
+        student=student,
+        actor=actor,
+        action_type=action_type,
+        description=description,
+    )
 
 
 def generate_username(name):

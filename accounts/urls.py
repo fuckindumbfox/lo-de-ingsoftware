@@ -44,6 +44,16 @@ urlpatterns = [
         views.panel_student_payments,
         name="panel_student_payments",
     ),
+    path(
+        "panel/alumnos/<int:pk>/bitacora/",
+        routines_views.panel_student_logbook,
+        name="panel_student_logbook",
+    ),
+    path(
+        "panel/alumnos/<int:pk>/bitacora/nueva/",
+        routines_views.panel_student_logbook_new,
+        name="panel_student_logbook_new",
+    ),
     path("mi/", views.StudentHomeView.as_view(), name="student_home"),
     path(
         "mi/routine/",

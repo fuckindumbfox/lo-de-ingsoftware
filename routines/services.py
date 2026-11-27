@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import transaction
 from openai import OpenAI, OpenAIError
@@ -104,3 +106,47 @@ def create_routine_version(
         )
 
     return routine
+
+
+SPANISH_MONTHS = (
+    "Ene",
+    "Feb",
+    "Mar",
+    "Abr",
+    "May",
+    "Jun",
+    "Jul",
+    "Ago",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dic",
+)
+
+
+def group_workout_logs_by_week(logs):
+    """Group workout logs into ISO weeks, newest week and day first."""
+    groups = []
+    current_start = None
+
+    for log in sorted(logs, key=lambda item: item.date, reverse=True):
+        week_start = log.date - timedelta(days=log.date.weekday())
+
+        if week_start != current_start:
+            current_start = week_start
+            groups.append(
+                {
+                    "start": week_start,
+                    "end": week_start + timedelta(days=6),
+                    "label": (
+                        f"Semana del {week_start.day} "
+                        f"{SPANISH_MONTHS[week_start.month - 1]} "
+                        f"{week_start.year}"
+                    ),
+                    "logs": [],
+                }
+            )
+
+        groups[-1]["logs"].append(log)
+
+    return groups
