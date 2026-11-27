@@ -1,11 +1,16 @@
 """Vendor third-party frontend assets into the static directory."""
 
+import re
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+
+# Source maps are not vendored, so drop the references to keep
+# collectstatic (manifest storage) from failing on missing files.
+SOURCE_MAP_RE = re.compile(r"\n?(?://#|/\*#)\s*sourceMappingURL=\S+\s*(?:\*/)?\s*$")
 
 ASSETS = (
     (
@@ -57,6 +62,9 @@ class Command(BaseCommand):
                     content = response.read().decode("utf-8")
             except (OSError, UnicodeDecodeError, URLError) as exc:
                 raise CommandError(f"Could not download {url}: {exc}") from exc
+
+            if target.suffix in {".js", ".css"}:
+                content = SOURCE_MAP_RE.sub("\n", content)
 
             target.write_text(content, encoding="utf-8")
             self.stdout.write(
