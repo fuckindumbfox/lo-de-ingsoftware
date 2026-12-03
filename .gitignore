@@ -9,8 +9,14 @@ db.sqlite3
 htmlcov/
 
 # QA evidence: temporary reports and artifacts stay out of Git,
-# but the requirements map, the phase report and the bug log are tracked.
+# but the requirements map, the phase reports, the bug log and the
+# performance tooling are tracked.
 evidencias_qa/*
 !evidencias_qa/00_mapa_requerimientos.md
 !evidencias_qa/01_funcionales_unitarias_integracion.md
+!evidencias_qa/02_rendimiento_estres.md
 !evidencias_qa/bugs_detectados.md
+!evidencias_qa/seed_rendimiento.py
+!evidencias_qa/locustfile.py
+!evidencias_qa/measure_performance.py
+!evidencias_qa/reset_stress.py

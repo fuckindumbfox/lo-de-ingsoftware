@@ -7,7 +7,7 @@
 **Alcance:** HU1, HU2, HU3, HU4, HU5, HU7, HU10 y el Asistente de Rutinas con IA (DeepSeek).
 **Fuera de alcance:** pagos/mensualidades (solo marcador), mensajería, notificaciones push, correo transaccional, app móvil nativa.
 
-> **Ejecución QA (2026-12-03):** resultados completos en `evidencias_qa/01_funcionales_unitarias_integracion.md`. Los 8 RF y los 7 controles transversales fueron evaluados; CA-52 queda `N/A` por SQLite y CA-61 se validó con respuesta simulada.
+> **Ejecución QA (2026-12-03):** resultados completos en `evidencias_qa/01_funcionales_unitarias_integracion.md`. Los 8 RF y los 7 controles transversales fueron evaluados; CA-52 queda `N/A` por SQLite y CA-61 se validó con respuesta simulada. La fase de rendimiento y estrés se documenta en `evidencias_qa/02_rendimiento_estres.md`.
 
 > Este documento es la matriz base de QA. No modifica lógica de negocio: solo traza cada historia a requerimientos funcionales (`RF`) y criterios de aceptación (`CA`) verificables. La columna **Estado** refleja el resultado de la ejecución del 2026-12-03.
 
@@ -172,9 +172,9 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 | CA-49 | Con HTMX, reservar/cancelar devuelve solo la tarjeta actualizada (200, sin layout completo); sin HTMX redirige con mensaje. | Repetir con y sin cabecera `HX-Request`. | Capturas y respuesta HTTP. | OK |
 | CA-50 | Los endpoints de reservar/cancelar solo aceptan `POST` y exigen CSRF (GET → 405; POST sin token → 403). | Invocar por GET y sin token. | Capturas de ambos rechazos. | OK |
 | CA-51 | Un alumno no puede ver ni cancelar reservas de otro alumno (403/404). | Manipular `pk` de bloque/reserva con otra sesión. | Captura del rechazo. | OK |
-| CA-52 | Concurrencia: con capacidad `N`, `N+1` reservas simultáneas no sobrevenden. **Solo válido en PostgreSQL**; en SQLite `select_for_update()` no bloquea y la prueba se documenta como no aplicable. | Prueba de carga con Locust contra Postgres. | Reporte de Locust y conteo final. | N/A (SQLite) |
+| CA-52 | Concurrencia: con capacidad `N`, `N+1` reservas simultáneas no sobrevenden. **Solo válido en PostgreSQL**; en SQLite `select_for_update()` no bloquea y la prueba se documenta como no aplicable. | Prueba de carga con Locust contra Postgres. | Reporte de Locust y conteo final; en SQLite, `02_rendimiento_estres.md` §7.6. | N/A (SQLite) |
 
-> **Nota de entorno:** al usar `sqlite:///db.sqlite3`, CA-52 debe marcarse `N/A (SQLite)` o ejecutarse en un entorno PostgreSQL aislado. El resto de criterios sí es verificable en SQLite.
+> **Nota de entorno:** al usar `sqlite:///db.sqlite3`, CA-52 debe marcarse `N/A (SQLite)` o ejecutarse en un entorno PostgreSQL aislado. El resto de criterios sí es verificable en SQLite. En la prueba de estrés del 2026-12-03, 12 reservas simultáneas sobre un bloque de capacidad 6 dejaron 1 reserva y 11 errores `database is locked`: no hubo sobreventa, pero el motor rechaza escrituras concurrentes.
 
 ---
 

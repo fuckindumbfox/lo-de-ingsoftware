@@ -37,3 +37,17 @@ Estos casos se probaron explícitamente y **pasaron**; se listan para dejar cons
 ## Conclusión
 
 No hay bugs funcionales abiertos. Las observaciones OBS-01 y OBS-02 son límites de validación del entorno aislado, no defectos del código; OBS-03 y OBS-04 son brechas menores de cobertura; OBS-05 es una recomendación de seguridad.
+
+---
+
+## Actualización — fase de rendimiento y estrés (2026-12-03)
+
+Resultados completos en `02_rendimiento_estres.md`. La fase no modificó lógica de negocio ni plantillas; agregó datos sintéticos, tooling de medición y una configuración local aislada (`config/settings_perf.py`).
+
+| ID | Severidad | Área | Tipo | Descripción | Evidencia | Recomendación |
+| --- | --- | --- | --- | --- | --- | --- |
+| OBS-06 | Alta (solo SQLite) | `scheduling` — escrituras concurrentes | Límite de motor | Bajo carga, las escrituras fallan con `database is locked`: 268 de 5.677 peticiones (4,72 %) en las etapas de estrés, todas por lock (263 HTTP 500 + 5 HTTP 400 de login por `SessionInterrupted`). Con 2 usuarios ya se observó 1 fallo aislado (0,27 %); con 10 usuarios la tasa sube a 1,43 % y con 25 a 7,15 %. Las lecturas nunca fallaron. | `02_rendimiento_estres.md` §7; `_locust_summary.json`; `_server_stdout.log`. | Usar PostgreSQL en producción. Como mitigación local: WAL, `busy_timeout` y reintento acotado de `OperationalError`; no sustituye el bloqueo por fila. |
+| OBS-07 | Media | `accounts` / `catalog` — listados | Escalabilidad | Listados sin paginación: `/panel/alumnos/` tarda 1.181 ms y pesa 4,85 MB con 11.997 alumnos; `/panel/catalogo/` 213 ms y 1,78 MB con 2.014 ejercicios; `/mi/reservas/` 126 ms y 486 KB con 521 bloques. No hay N+1: las 3 consultas son constantes; el costo es renderizado y peso del HTML. | `02_rendimiento_estres.md` §5–§6; `_perf_100k.json`. | Paginar alumnos y catálogo (25–50 por página) y acotar `/mi/reservas/` a una ventana de fechas. |
+
+**OBS-01 (actualización):** la prueba de concurrencia sobre SQLite (12 alumnos, 1 bloque, capacidad 6) confirmó que `select_for_update()` no serializa: 1 reserva creada, 11 errores de lock y **0 sobreventa**. El motor evita la sobreventa rechazando escrituras, no esperando; CA-52 sigue siendo `N/A` en SQLite y debe validarse en PostgreSQL.
+
