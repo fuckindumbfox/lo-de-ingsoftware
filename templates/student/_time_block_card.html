@@ -1,0 +1,49 @@
+<article class="card mb-3" id="time-block-{{ time_block.pk }}">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h3 class="h5 mb-1">{{ time_block.start_time|time:"H:i" }} – {{ time_block.end_time|time:"H:i" }}</h3>
+        <p class="small text-body-secondary mb-0">
+          {% if time_block.spots_left > 0 %}
+            {{ time_block.spots_left }} de {{ time_block.capacity }} cupos disponibles
+          {% else %}
+            Sin disponibilidad
+          {% endif %}
+        </p>
+      </div>
+      {% if time_block.is_booked %}
+        <span class="badge text-bg-success">Reservado</span>
+      {% elif time_block.spots_left == 0 %}
+        <span class="badge text-bg-secondary">Sin disponibilidad</span>
+      {% endif %}
+    </div>
+
+    {% if error_message %}
+      <div class="alert alert-warning py-2 mt-3 mb-0" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    <div class="mt-3">
+      {% if time_block.is_booked %}
+        <form method="post"
+              action="{% url 'student_cancel_reservation' time_block.pk %}"
+              hx-post="{% url 'student_cancel_reservation' time_block.pk %}"
+              hx-target="#time-block-{{ time_block.pk }}"
+              hx-swap="outerHTML">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cancelar reserva</button>
+        </form>
+      {% elif time_block.spots_left == 0 %}
+        <button type="button" class="btn btn-secondary btn-sm w-100" disabled>Sin disponibilidad</button>
+      {% else %}
+        <form method="post"
+              action="{% url 'student_book_block' time_block.pk %}"
+              hx-post="{% url 'student_book_block' time_block.pk %}"
+              hx-target="#time-block-{{ time_block.pk }}"
+              hx-swap="outerHTML">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm w-100">Reservar</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

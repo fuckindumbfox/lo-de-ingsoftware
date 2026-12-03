@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Mi espacio{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Hola, {{ user.get_full_name|default:user.username }}</h1>
+<p class="text-body-secondary mb-4">Este es tu espacio de entrenamiento.</p>
+
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'student_routine' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Mi rutina</h2>
+        <p class="card-text text-body-secondary mb-0">Revisa los ejercicios que te asignó tu profesor.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'student_routine_build' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Armar mi rutina</h2>
+        <p class="card-text text-body-secondary mb-0">Crea tu propia rutina con ejercicios activos.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="card h-100 text-decoration-none card-link-panel" href="{% url 'student_reservations' %}">
+      <div class="card-body">
+        <h2 class="h5 card-title">Reservas</h2>
+        <p class="card-text text-body-secondary mb-0">Reserva y revisa tus cupos.</p>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

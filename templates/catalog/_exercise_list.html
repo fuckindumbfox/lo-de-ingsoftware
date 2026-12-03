@@ -1,0 +1,55 @@
+<div id="exercise-list">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Descripción</th>
+          <th scope="col" class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exercise in exercises %}
+          <tr{% if not exercise.is_active %} class="exercise-inactive"{% endif %}>
+            <td>
+              <span class="fw-semibold">{{ exercise.name }}</span>
+              {% if not exercise.is_active %}
+                <span class="badge text-bg-secondary ms-2">Inactivo</span>
+              {% endif %}
+            </td>
+            <td>{{ exercise.description|default:"—" }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{% url 'catalog:exercise_update' exercise.pk %}">Editar</a>
+              {% if exercise.is_active %}
+                <form method="post"
+                      action="{% url 'catalog:exercise_deactivate' exercise.pk %}"
+                      class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Desactivar</button>
+                </form>
+              {% else %}
+                <form method="post"
+                      action="{% url 'catalog:exercise_activate' exercise.pk %}"
+                      class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-success">Activar</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-body-secondary py-4">
+              {% if query %}
+                No se encontraron ejercicios con ese nombre.
+              {% else %}
+                Aún no hay ejercicios en el catálogo.
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

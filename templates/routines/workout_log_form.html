@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bitácora de {{ student.get_full_name|default:student.username }}{% endblock %}
+
+{% block content %}
+{% include "accounts/_student_header.html" %}
+{% include "accounts/_student_tabs.html" %}
+
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 class="h5 mb-1">Nueva sesión</h2>
+            <p class="small text-body-secondary mb-0">
+              Registra lo que el alumno hizo realmente en el gimnasio.
+            </p>
+          </div>
+          {% if current_routine %}
+            <a class="btn btn-outline-secondary btn-sm"
+               href="?desde=rutina"
+               role="button">Cargar desde rutina actual</a>
+          {% else %}
+            <span class="text-body-secondary small">Sin rutina vigente para precargar.</span>
+          {% endif %}
+        </div>
+
+        <form method="post" id="workout-log-form" novalidate>
+          {% csrf_token %}
+          {{ formset.management_form }}
+
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+          {% endfor %}
+          {% for error in formset.non_form_errors %}
+            <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+          {% endfor %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-5">
+              <label class="form-label" for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+              {{ form.date }}
+              {% for error in form.date.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-12 col-sm-4">
+              <label class="form-label" for="{{ form.recorded_weight_kg.id_for_label }}">{{ form.recorded_weight_kg.label }}</label>
+              {{ form.recorded_weight_kg }}
+              {% for error in form.recorded_weight_kg.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+              <div class="form-text">Opcional. Ej. 77</div>
+            </div>
+            <div class="col-12 col-sm-3">
+              <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+              {{ form.notes }}
+              {% for error in form.notes.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Ejercicio del catálogo</th>
+                  <th scope="col">O personalizado</th>
+                  <th scope="col" style="width: 8rem;">Series x reps</th>
+                  <th scope="col" style="width: 7rem;">Carga</th>
+                  <th scope="col"></th>
+                </tr>
+              </thead>
+              <tbody id="workout-log-rows">
+                {% for entry_form in formset %}
+                  {% include "routines/partials/workout_log_row.html" with entry_form=entry_form %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <p class="form-text mb-2">
+            Puedes elegir un ejercicio del catálogo o escribir uno personalizado.
+            Al precargar desde la rutina, ajusta las repeticiones y la carga real.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="add-workout-log-row">Agregar ejercicio</button>
+            <button type="submit" class="btn btn-primary">Guardar sesión</button>
+          </div>
+        </form>
+
+        <template id="workout-log-empty-row">
+          {% include "routines/partials/workout_log_row.html" with entry_form=formset.empty_form %}
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card h-100">
+      <div class="card-body p-3 p-md-4">
+        <h2 class="h5 mb-3">Últimas sesiones</h2>
+        {% for log in recent_logs %}
+          <div class="border rounded-3 p-3 mb-2">
+            <div class="d-flex justify-content-between gap-2">
+              <span class="fw-semibold">{{ log.date|date:"d/m/Y" }}</span>
+              {% if log.recorded_weight_kg %}
+                <span class="text-body-secondary small">Peso: {{ log.recorded_weight_kg|floatformat:"-2" }} kg</span>
+              {% endif %}
+            </div>
+            {% if log.notes %}
+              <p class="small mb-2">{{ log.notes|linebreaksbr }}</p>
+            {% endif %}
+            <ul class="list-unstyled small mb-0">
+              {% for entry in log.entries.all %}
+                <li class="d-flex justify-content-between gap-2">
+                  <span>{{ entry.display_name }}</span>
+                  <span class="text-body-secondary text-nowrap">{{ entry.sets_reps }} · {{ entry.load }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% empty %}
+          <p class="text-body-secondary mb-0">Todavía no hay sesiones registradas.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/workout-log.js' %}" defer></script>
+{% endblock %}

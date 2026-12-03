@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Catálogo de ejercicios</h1>
+    <p class="text-body-secondary mb-0">Crea, edita y activa o desactiva los ejercicios del gimnasio.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'catalog:exercise_create' %}">Nuevo ejercicio</a>
+</div>
+
+<form method="get"
+      action="{% url 'catalog:exercise_list' %}"
+      class="mb-3"
+      hx-get="{% url 'catalog:exercise_list' %}"
+      hx-target="#exercise-list"
+      hx-select="#exercise-list"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      hx-trigger="submit, keyup changed delay:300ms from:input[name='q'], search from:input[name='q']">
+  <label class="form-label" for="exercise-search">Buscar por nombre</label>
+  <div class="input-group">
+    <input type="search"
+           class="form-control"
+           id="exercise-search"
+           name="q"
+           value="{{ query }}"
+           placeholder="Ej. sentadilla"
+           autocomplete="off">
+    <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+    {% if query %}
+      <a class="btn btn-outline-secondary" href="{% url 'catalog:exercise_list' %}">Limpiar</a>
+    {% endif %}
+  </div>
+</form>
+
+{% include "catalog/_exercise_list.html" %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de {{ student.get_full_name|default:student.username }}{% endblock %}
+
+{% block content %}
+{% include "accounts/_student_header.html" %}
+{% include "accounts/_student_tabs.html" %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="h4 mb-1">Historial de {{ student.get_full_name|default:student.username }}</h2>
+    <p class="text-body-secondary mb-0">
+      Bitácora de entrenamientos y registro de toda la actividad del alumno.
+    </p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-xl-7">
+    <section class="card h-100" aria-labelledby="logbook-heading">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h3 id="logbook-heading" class="h5 mb-1">Bitácora de Entrenamientos</h3>
+            <p class="small text-body-secondary mb-0">
+              {{ sessions_count }} sesión{{ sessions_count|pluralize:"es" }}
+              registrada{{ sessions_count|pluralize:"s" }}.
+            </p>
+          </div>
+          <a class="btn btn-primary btn-sm"
+             href="{% url 'panel_student_logbook_new' student.pk %}">+ Registrar día</a>
+        </div>
+
+        {% include "routines/partials/workout_log_weeks.html" %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <section class="card h-100" aria-labelledby="activity-heading">
+      <div class="card-body p-3 p-md-4">
+        <h3 id="activity-heading" class="h5 mb-1">Registro de Actividad</h3>
+        <p class="small text-body-secondary mb-3">
+          Acciones del alumno y del entrenador, de la más reciente a la más antigua.
+        </p>
+
+        {% if activity_logs %}
+          <ol class="activity-timeline list-unstyled mb-0">
+            {% for event in activity_logs %}
+              <li class="activity-item">
+                <span class="activity-dot" aria-hidden="true"></span>
+                <div class="activity-body">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge {{ event.badge_class }}">{{ event.get_action_type_display }}</span>
+                    <span class="badge text-bg-light">{{ event.actor_label }}</span>
+                    <span class="text-body-secondary small">{{ event.created_at|date:"d/m/Y H:i" }}</span>
+                  </div>
+                  <p class="mb-0 small">{{ event.description }}</p>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="text-body-secondary mb-0">Sin actividad registrada todavía.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<section aria-labelledby="self-routines-heading">
+  <h3 id="self-routines-heading" class="h5 mb-2">Rutinas propias</h3>
+
+  {% if routines %}
+    <div class="row g-3">
+      {% for routine in routines %}
+        <div class="col-12 col-xl-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <h4 class="h6 mb-0">Rutina propia #{{ routine.pk }}</h4>
+                {% if routine.is_current %}
+                  <span class="badge text-bg-success">Vigente</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Histórica</span>
+                {% endif %}
+              </div>
+              <p class="small text-body-secondary mb-3">
+                {{ routine.date_created|date:"d/m/Y H:i" }}
+                {% if routine.replaces_id %} · Reemplaza a #{{ routine.replaces_id }}{% endif %}
+              </p>
+
+              {% if routine.notes %}
+                <p>{{ routine.notes|linebreaksbr }}</p>
+              {% endif %}
+
+              <ul class="list-group list-group-flush">
+                {% for item in routine.items.all %}
+                  <li class="list-group-item px-0 py-2">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold">{{ item.exercise.name }}</div>
+                        {% if item.exercise.description %}
+                          <div class="small text-body-secondary">{{ item.exercise.description }}</div>
+                        {% endif %}
+                      </div>
+                      <span class="text-body-secondary text-nowrap small">{{ item.sets }} series · {{ item.load }}</span>
+                    </div>
+                  </li>
+                {% empty %}
+                  <li class="list-group-item px-0 text-body-secondary">Sin ejercicios.</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body text-center py-4">
+        <p class="text-body-secondary mb-0">El alumno aún no ha armado rutinas propias.</p>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

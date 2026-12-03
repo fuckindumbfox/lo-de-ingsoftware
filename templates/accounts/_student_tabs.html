@@ -1,0 +1,20 @@
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link{% if active_tab == 'datos' %} active{% endif %}"
+       href="{% url 'panel_student_detail' student.pk %}">Datos</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link{% if active_tab == 'rutina' %} active{% endif %}"
+       href="{% url 'panel_student_routine' student.pk %}">Rutina</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link{% if active_tab == 'historial' %} active{% endif %}"
+       href="{% url 'panel_student_history' student.pk %}">Historial</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link disabled{% if active_tab == 'pagos' %} active{% endif %}"
+       href="{% url 'panel_student_payments' student.pk %}"
+       aria-disabled="true"
+       tabindex="-1">Pagos</a>
+  </li>
+</ul>

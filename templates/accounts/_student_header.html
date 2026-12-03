@@ -1,0 +1,9 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ student.get_full_name|default:student.username }}</h1>
+    <p class="text-body-secondary mb-0">
+      Alumno{% if student.phone %} · {{ student.phone }}{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'panel_student_list' %}">Volver a alumnos</a>
+</div>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Reservas{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">Reservas</h1>
+  <p class="text-body-secondary mb-0">Reserva tu cupo en los próximos horarios disponibles.</p>
+</div>
+
+{% for group in grouped_blocks %}
+  <section class="mb-4">
+    <h2 class="h5 mb-2">{{ group.date|date:"l d/m/Y" }}</h2>
+    {% for time_block in group.blocks %}
+      {% include "student/_time_block_card.html" %}
+    {% endfor %}
+  </section>
+{% empty %}
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <p class="text-body-secondary mb-0">No hay horarios disponibles por ahora.</p>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% if user_message %}
+  <div class="d-flex justify-content-end mb-2">
+    <div class="rounded-3 bg-primary text-white px-3 py-2 small">{{ user_message }}</div>
+  </div>
+{% endif %}
+<div class="d-flex justify-content-start mb-2">
+  <div class="rounded-3 border bg-white px-3 py-2 small flex-grow-1">
+    <span class="badge text-bg-primary mb-2">Asistente</span>
+    {% if error %}
+      <p class="text-danger mb-0">{{ error }}</p>
+    {% else %}
+      <div class="ai-chat-markdown mb-0">{{ advice|safe }}</div>
+      <p class="text-body-secondary mt-2 mb-0">
+        Revisa siempre estas recomendaciones con tu profesor.
+      </p>
+    {% endif %}
+  </div>
+</div>

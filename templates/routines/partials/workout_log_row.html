@@ -1,0 +1,33 @@
+<tr class="workout-log-row">
+  {% for hidden in entry_form.hidden_fields %}{{ hidden }}{% endfor %}
+  <td>
+    {{ entry_form.exercise }}
+    {% for error in entry_form.exercise.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+  </td>
+  <td>
+    {{ entry_form.custom_exercise_name }}
+    {% for error in entry_form.custom_exercise_name.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+  </td>
+  <td>
+    {{ entry_form.sets_reps }}
+    {% for error in entry_form.sets_reps.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+  </td>
+  <td>
+    {{ entry_form.load }}
+    {% for error in entry_form.load.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endfor %}
+  </td>
+  <td class="text-end align-middle">
+    <button type="button"
+            class="btn btn-outline-danger btn-sm"
+            data-remove-row
+            aria-label="Quitar fila">&times;</button>
+  </td>
+</tr>

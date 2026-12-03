@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Rutina de {{ student.get_full_name|default:student.username }}{% endblock %}
+
+{% block content %}
+{% include "accounts/_student_header.html" %}
+{% include "accounts/_student_tabs.html" %}
+
+<div class="row g-3">
+  <div class="col-12 col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Rutina vigente</h2>
+        {% if routine %}
+          <p class="text-body-secondary small">
+            Versión #{{ routine.pk }} · {{ routine.date_created|date:"d/m/Y H:i" }}
+          </p>
+          {% if routine.notes %}
+            <p class="mb-3">{{ routine.notes|linebreaksbr }}</p>
+          {% endif %}
+          <ol class="list-group list-group-numbered">
+            {% for item in routine.items.all %}
+              <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                <span>{{ item.exercise.name }}</span>
+                <span class="text-body-secondary text-nowrap">{{ item.sets }} series · {{ item.load }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-body-secondary">Sin ejercicios.</li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="text-body-secondary mb-0">Este alumno aún no tiene una rutina asignada.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-1">{% if routine %}Editar rutina{% else %}Crear rutina{% endif %}</h2>
+        <p class="text-body-secondary small mb-3">
+          {% if routine %}
+            Al guardar se crea una nueva versión y la anterior queda en el historial.
+          {% else %}
+            Selecciona al menos un ejercicio activo.
+          {% endif %}
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ formset.management_form }}
+
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+          {% endfor %}
+          {% for error in formset.non_form_errors %}
+            <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+          {% endfor %}
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Ejercicio</th>
+                  <th scope="col" style="width: 7rem;">Series</th>
+                  <th scope="col" style="width: 9rem;">Carga</th>
+                  <th scope="col"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item_form in formset %}
+                  <tr>
+                    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <td>
+                      {{ item_form.exercise }}
+                      {% for error in item_form.exercise.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                      {% endfor %}
+                    </td>
+                    <td>
+                      {{ item_form.sets }}
+                      {% for error in item_form.sets.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                      {% endfor %}
+                    </td>
+                    <td>
+                      {{ item_form.load }}
+                      {% for error in item_form.load.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                      {% endfor %}
+                    </td>
+                    <td>
+                      {% if item_form.instance.pk %}
+                        <label class="form-check-label small text-body-secondary">
+                          {{ item_form.DELETE }} Quitar
+                        </label>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            {% if routine %}Guardar nueva versión{% else %}Crear rutina{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

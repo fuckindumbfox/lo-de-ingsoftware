@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Datos de {{ student.get_full_name|default:student.username }}{% endblock %}
+
+{% block content %}
+{% include "accounts/_student_header.html" %}
+{% include "accounts/_student_tabs.html" %}
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Cuenta</h2>
+        <dl class="row mb-0">
+          <dt class="col-5 col-sm-4">Nombre</dt>
+          <dd class="col-7 col-sm-8">{{ student.get_full_name|default:student.username }}</dd>
+          <dt class="col-5 col-sm-4">Usuario</dt>
+          <dd class="col-7 col-sm-8">{{ student.username }}</dd>
+          <dt class="col-5 col-sm-4">Teléfono</dt>
+          <dd class="col-7 col-sm-8">{{ student.phone|default:"—" }}</dd>
+          <dt class="col-5 col-sm-4">Rol</dt>
+          <dd class="col-7 col-sm-8">{{ student.get_role_display }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Perfil</h2>
+        {% if profile %}
+          <dl class="row mb-0">
+            <dt class="col-5 col-sm-4">Peso</dt>
+            <dd class="col-7 col-sm-8">{% if profile.weight_kg %}{{ profile.weight_kg }} kg{% else %}—{% endif %}</dd>
+            <dt class="col-5 col-sm-4">Altura</dt>
+            <dd class="col-7 col-sm-8">{% if profile.height_cm %}{{ profile.height_cm }} cm{% else %}—{% endif %}</dd>
+            <dt class="col-5 col-sm-4">Objetivo</dt>
+            <dd class="col-7 col-sm-8">{{ profile.goal|default:"—" }}</dd>
+            <dt class="col-5 col-sm-4">Lesiones</dt>
+            <dd class="col-7 col-sm-8">{{ profile.injuries|default:"—"|linebreaksbr }}</dd>
+          </dl>
+        {% else %}
+          <p class="text-body-secondary mb-0">Este alumno no tiene perfil registrado.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

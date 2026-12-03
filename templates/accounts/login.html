@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Ingresar{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4 py-md-5">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <div class="card shadow-sm login-card mx-auto">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Ingresar</h1>
+        <p class="text-body-secondary mb-4">Accede con tu cuenta del gimnasio.</p>
+
+        {% for error in form.non_field_errors %}
+          <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+        {% endfor %}
+
+        <form method="post" action="{% url 'login' %}" novalidate>
+          {% csrf_token %}
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Usuario</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Contraseña</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

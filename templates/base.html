@@ -1,0 +1,87 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Gimnasio{% endblock %} · Gimnasio</title>
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <header>
+    <nav class="navbar navbar-gym" aria-label="Barra superior">
+      <div class="container">
+        <a class="navbar-brand text-white fw-semibold" href="{% url 'home' %}">Gimnasio</a>
+        {% if user.is_authenticated %}
+          <div class="d-none d-lg-flex align-items-center ms-auto">
+            <div class="navbar-nav flex-row align-items-center gap-1">
+              {% if user.role == "admin" %}
+                <a class="nav-link text-white-50{% if request.resolver_match.url_name|slice:":13" == "panel_student" %} active text-white fw-semibold{% endif %}" href="{% url 'panel_student_list' %}">Alumnos</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.app_name == 'catalog' %} active text-white fw-semibold{% endif %}" href="{% url 'catalog:exercise_list' %}">Catálogo</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.app_name == 'scheduling' %} active text-white fw-semibold{% endif %}" href="{% url 'scheduling:time_block_list' %}">Horarios</a>
+              {% else %}
+                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'student_routine' or request.resolver_match.url_name == 'student_routine_build' %} active text-white fw-semibold{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
+                <a class="nav-link text-white-50{% if request.resolver_match.url_name == 'student_reservations' %} active text-white fw-semibold{% endif %}" href="{% url 'student_reservations' %}">Reservas</a>
+              {% endif %}
+            </div>
+            <span class="navbar-text text-white-50 small ms-3">{{ user.get_full_name|default:user.username }}</span>
+            <form method="post" action="{% url 'logout' %}" class="mb-0 ms-2">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+            </form>
+          </div>
+          <form method="post" action="{% url 'logout' %}" class="d-lg-none mb-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm" aria-label="Cerrar sesión">Salir</button>
+          </form>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-grow-1 py-4">
+    <div class="container{% if user.is_authenticated %}{% if user.role == 'student' %} student-container{% else %} admin-container{% endif %}{% endif %}">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} py-2" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  {% if user.is_authenticated %}
+    <nav class="mobile-nav d-lg-none fixed-bottom" aria-label="Navegación principal">
+      <div class="nav nav-justified">
+        {% if user.role == "admin" %}
+          <a class="nav-link{% if request.resolver_match.url_name|slice:":13" == "panel_student" %} active{% endif %}" href="{% url 'panel_student_list' %}">Alumnos</a>
+          <a class="nav-link{% if request.resolver_match.app_name == 'catalog' %} active{% endif %}" href="{% url 'catalog:exercise_list' %}">Catálogo</a>
+          <a class="nav-link{% if request.resolver_match.app_name == 'scheduling' %} active{% endif %}" href="{% url 'scheduling:time_block_list' %}">Horarios</a>
+        {% else %}
+          <a class="nav-link{% if request.resolver_match.url_name == 'student_routine' or request.resolver_match.url_name == 'student_routine_build' %} active{% endif %}" href="{% url 'student_routine' %}">Mi rutina</a>
+          <a class="nav-link{% if request.resolver_match.url_name == 'student_reservations' %} active{% endif %}" href="{% url 'student_reservations' %}">Reservas</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("{% url 'service_worker' %}")
+          .catch((error) => {
+            console.warn("Service worker registration failed.", error);
+          });
+      });
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
