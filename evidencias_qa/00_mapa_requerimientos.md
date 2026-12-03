@@ -7,7 +7,9 @@
 **Alcance:** HU1, HU2, HU3, HU4, HU5, HU7, HU10 y el Asistente de Rutinas con IA (DeepSeek).
 **Fuera de alcance:** pagos/mensualidades (solo marcador), mensajería, notificaciones push, correo transaccional, app móvil nativa.
 
-> Este documento es la matriz base de QA. No modifica lógica de negocio: solo traza cada historia a requerimientos funcionales (`RF`) y criterios de aceptación (`CA`) verificables. La columna **Estado** queda en `Pendiente` para que se complete durante la ejecución.
+> **Ejecución QA (2026-12-03):** resultados completos en `evidencias_qa/01_funcionales_unitarias_integracion.md`. Los 8 RF y los 7 controles transversales fueron evaluados; CA-52 queda `N/A` por SQLite y CA-61 se validó con respuesta simulada.
+
+> Este documento es la matriz base de QA. No modifica lógica de negocio: solo traza cada historia a requerimientos funcionales (`RF`) y criterios de aceptación (`CA`) verificables. La columna **Estado** refleja el resultado de la ejecución del 2026-12-03.
 
 ---
 
@@ -53,13 +55,13 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-01 | Un usuario `admin` que inicia sesión es redirigido a `/panel/` y ve el panel del entrenador. | Login manual con usuario `profesor`. | Captura de URL y panel. | Pendiente |
-| CA-02 | Un usuario `student` que inicia sesión es redirigido a `/mi/` y ve el área del alumno. | Login manual con un alumno de `seed_demo`. | Captura de URL y vista móvil. | Pendiente |
-| CA-03 | Un visitante anónimo que abre `/`, `/panel/` o `/mi/` es enviado a `/login/`. | Navegación en incógnito. | Captura de redirección. | Pendiente |
-| CA-04 | Un alumno autenticado que abre una URL `/panel/...` recibe `403 Forbidden` (no ve datos del panel). | Navegación directa a `/panel/alumnos/`. | Captura del 403. | Pendiente |
-| CA-05 | Un admin autenticado que abre una URL `/mi/...` recibe `403 Forbidden`. | Navegación directa a `/mi/reservas/`. | Captura del 403. | Pendiente |
-| CA-06 | El cierre de sesión invalida la sesión y redirige a `/login/`; luego `/panel/` vuelve a exigir credenciales. | Logout y reintento de acceso. | Captura del flujo. | Pendiente |
-| CA-07 | Credenciales inválidas muestran un error en español y no crean sesión. | Login con contraseña incorrecta. | Captura del mensaje. | Pendiente |
+| CA-01 | Un usuario `admin` que inicia sesión es redirigido a `/panel/` y ve el panel del entrenador. | Login manual con usuario `profesor`. | Captura de URL y panel. | OK |
+| CA-02 | Un usuario `student` que inicia sesión es redirigido a `/mi/` y ve el área del alumno. | Login manual con un alumno de `seed_demo`. | Captura de URL y vista móvil. | OK |
+| CA-03 | Un visitante anónimo que abre `/`, `/panel/` o `/mi/` es enviado a `/login/`. | Navegación en incógnito. | Captura de redirección. | OK |
+| CA-04 | Un alumno autenticado que abre una URL `/panel/...` recibe `403 Forbidden` (no ve datos del panel). | Navegación directa a `/panel/alumnos/`. | Captura del 403. | OK |
+| CA-05 | Un admin autenticado que abre una URL `/mi/...` recibe `403 Forbidden`. | Navegación directa a `/mi/reservas/`. | Captura del 403. | OK |
+| CA-06 | El cierre de sesión invalida la sesión y redirige a `/login/`; luego `/panel/` vuelve a exigir credenciales. | Logout y reintento de acceso. | Captura del flujo. | OK |
+| CA-07 | Credenciales inválidas muestran un error en español y no crean sesión. | Login con contraseña incorrecta. | Captura del mensaje. | OK |
 
 ---
 
@@ -71,13 +73,13 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-08 | El listado `/panel/alumnos/` muestra únicamente usuarios con rol `student` y no incluye al admin. | Comparar con usuarios de `seed_demo`. | Captura del listado. | Pendiente |
-| CA-09 | La búsqueda `?q=` filtra por nombre o apellido, de forma parcial y sin distinguir mayúsculas; sin coincidencias muestra un estado vacío comprensible. | Buscar `ana`, `ANA`, `Pérez`, texto inexistente. | Capturas de cada caso. | Pendiente |
-| CA-10 | La creación exige usuario, nombre y apellido; la contraseña se valida con los validadores de Django (mínimo 8 caracteres); correo, teléfono, objetivo y lesiones son opcionales. | Enviar formulario vacío y con contraseña débil. | Captura de errores en español. | Pendiente |
-| CA-11 | Un nombre de usuario duplicado (sin distinguir mayúsculas) se rechaza con "Ya existe una cuenta con ese nombre de usuario." | Crear `profesor` o un alumno existente. | Captura del error. | Pendiente |
-| CA-12 | Al crear un alumno se genera `User(role=student)` + `StudentProfile`, se registra la actividad `account_created` y se redirige al detalle. | Crear alumno y revisar historial/actividad. | Captura del detalle y del registro. | Pendiente |
-| CA-13 | El detalle del alumno muestra sus datos y perfil, y permite navegar a las pestañas Rutina, Historial, Pagos y Bitácora. | Recorrer las pestañas. | Capturas por pestaña. | Pendiente |
-| CA-14 | Un alumno no puede abrir el detalle de otro alumno ni las pestañas del panel (recibe 403). | Autenticado como alumno, abrir `/panel/alumnos/<pk>/`. | Captura del 403. | Pendiente |
+| CA-08 | El listado `/panel/alumnos/` muestra únicamente usuarios con rol `student` y no incluye al admin. | Comparar con usuarios de `seed_demo`. | Captura del listado. | OK |
+| CA-09 | La búsqueda `?q=` filtra por nombre o apellido, de forma parcial y sin distinguir mayúsculas; sin coincidencias muestra un estado vacío comprensible. | Buscar `ana`, `ANA`, `Pérez`, texto inexistente. | Capturas de cada caso. | OK |
+| CA-10 | La creación exige usuario, nombre y apellido; la contraseña se valida con los validadores de Django (mínimo 8 caracteres); correo, teléfono, objetivo y lesiones son opcionales. | Enviar formulario vacío y con contraseña débil. | Captura de errores en español. | OK |
+| CA-11 | Un nombre de usuario duplicado (sin distinguir mayúsculas) se rechaza con "Ya existe una cuenta con ese nombre de usuario." | Crear `profesor` o un alumno existente. | Captura del error. | OK |
+| CA-12 | Al crear un alumno se genera `User(role=student)` + `StudentProfile`, se registra la actividad `account_created` y se redirige al detalle. | Crear alumno y revisar historial/actividad. | Captura del detalle y del registro. | OK |
+| CA-13 | El detalle del alumno muestra sus datos y perfil, y permite navegar a las pestañas Rutina, Historial, Pagos y Bitácora. | Recorrer las pestañas. | Capturas por pestaña. | OK |
+| CA-14 | Un alumno no puede abrir el detalle de otro alumno ni las pestañas del panel (recibe 403). | Autenticado como alumno, abrir `/panel/alumnos/<pk>/`. | Captura del 403. | OK |
 
 ---
 
@@ -89,14 +91,14 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-15 | El listado `/panel/catalogo/` muestra ejercicios activos e inactivos, con búsqueda por nombre. | Buscar un ejercicio existente y uno inexistente. | Capturas del listado filtrado. | Pendiente |
-| CA-16 | La creación exige nombre (mensaje "El nombre del ejercicio es obligatorio." si falta), acepta descripción opcional y crea el ejercicio activo por defecto. | Enviar formulario sin nombre y luego con datos válidos. | Capturas de error y de éxito. | Pendiente |
-| CA-17 | La edición permite cambiar nombre y descripción, exige nombre y no altera el estado activo/inactivo. | Editar un ejercicio activo e inactivo. | Capturas de antes/después. | Pendiente |
-| CA-18 | Un ejercicio desactivado deja de aparecer en el selector de rutinas nuevas, pero sigue visible en el catálogo y en rutinas/bitácoras históricas. | Desactivar un ejercicio y abrir el formulario de rutina. | Captura del selector sin el ejercicio y del historial con él. | Pendiente |
-| CA-19 | Un ejercicio reactivado vuelve a estar disponible en el selector de rutinas nuevas. | Reactivar y abrir el formulario. | Captura del selector. | Pendiente |
-| CA-20 | Al editar una rutina que ya contiene un ejercicio ahora inactivo, dicho ejercicio sigue mostrándose seleccionado (el queryset incluye el ejercicio actual). | Desactivar un ejercicio usado y editar esa rutina. | Captura del formulario. | Pendiente |
-| CA-21 | Un alumno no puede acceder a `/panel/catalogo/` (403). | Navegación directa como alumno. | Captura del 403. | Pendiente |
-| CA-22 | Las acciones de activar/desactivar solo aceptan `POST` (un `GET` responde 405). | Invocar la URL por GET. | Captura del 405. | Pendiente |
+| CA-15 | El listado `/panel/catalogo/` muestra ejercicios activos e inactivos, con búsqueda por nombre. | Buscar un ejercicio existente y uno inexistente. | Capturas del listado filtrado. | OK |
+| CA-16 | La creación exige nombre (mensaje "El nombre del ejercicio es obligatorio." si falta), acepta descripción opcional y crea el ejercicio activo por defecto. | Enviar formulario sin nombre y luego con datos válidos. | Capturas de error y de éxito. | OK |
+| CA-17 | La edición permite cambiar nombre y descripción, exige nombre y no altera el estado activo/inactivo. | Editar un ejercicio activo e inactivo. | Capturas de antes/después. | OK |
+| CA-18 | Un ejercicio desactivado deja de aparecer en el selector de rutinas nuevas, pero sigue visible en el catálogo y en rutinas/bitácoras históricas. | Desactivar un ejercicio y abrir el formulario de rutina. | Captura del selector sin el ejercicio y del historial con él. | OK |
+| CA-19 | Un ejercicio reactivado vuelve a estar disponible en el selector de rutinas nuevas. | Reactivar y abrir el formulario. | Captura del selector. | OK |
+| CA-20 | Al editar una rutina que ya contiene un ejercicio ahora inactivo, dicho ejercicio sigue mostrándose seleccionado (el queryset incluye el ejercicio actual). | Desactivar un ejercicio usado y editar esa rutina. | Captura del formulario. | OK |
+| CA-21 | Un alumno no puede acceder a `/panel/catalogo/` (403). | Navegación directa como alumno. | Captura del 403. | OK |
+| CA-22 | Las acciones de activar/desactivar solo aceptan `POST` (un `GET` responde 405). | Invocar la URL por GET. | Captura del 405. | OK |
 
 ---
 
@@ -108,12 +110,12 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-23 | El entrenador puede asignar una rutina desde el detalle del alumno con notas opcionales, al menos un ejercicio, `sets >= 1` y carga obligatoria. | Guardar formulario vacío y luego completo. | Capturas de errores y de éxito. | Pendiente |
-| CA-24 | Guardar crea `Routine(kind=assigned, is_current=True, replaces=<anterior>)`, marca la anterior como no vigente y lo hace dentro de `transaction.atomic()`. | Revisar BD/ORM tras dos guardados. | Captura de versión 1 y 2 con `replaces`. | Pendiente |
-| CA-25 | El alumno ve su rutina asignada vigente en `/mi/routine/` con tarjetas por ejercicio (nombre, series, carga y notas). | Login como alumno con rutina asignada. | Captura de la vista. | Pendiente |
-| CA-26 | Si el alumno no tiene rutina vigente, la vista muestra un estado vacío sin error 500. | Alumno recién creado sin rutina. | Captura del estado vacío. | Pendiente |
-| CA-27 | Las versiones anteriores se conservan en el historial y el alumno solo ve la vigente. | Asignar dos versiones y revisar historial del panel. | Captura del historial. | Pendiente |
-| CA-28 | Un alumno no puede asignar ni editar rutinas de otros (403); solo el admin accede a `/panel/alumnos/<pk>/rutina/`. | Navegación directa como alumno. | Captura del 403. | Pendiente |
+| CA-23 | El entrenador puede asignar una rutina desde el detalle del alumno con notas opcionales, al menos un ejercicio, `sets >= 1` y carga obligatoria. | Guardar formulario vacío y luego completo. | Capturas de errores y de éxito. | OK |
+| CA-24 | Guardar crea `Routine(kind=assigned, is_current=True, replaces=<anterior>)`, marca la anterior como no vigente y lo hace dentro de `transaction.atomic()`. | Revisar BD/ORM tras dos guardados. | Captura de versión 1 y 2 con `replaces`. | OK |
+| CA-25 | El alumno ve su rutina asignada vigente en `/mi/routine/` con tarjetas por ejercicio (nombre, series, carga y notas). | Login como alumno con rutina asignada. | Captura de la vista. | OK |
+| CA-26 | Si el alumno no tiene rutina vigente, la vista muestra un estado vacío sin error 500. | Alumno recién creado sin rutina. | Captura del estado vacío. | OK |
+| CA-27 | Las versiones anteriores se conservan en el historial y el alumno solo ve la vigente. | Asignar dos versiones y revisar historial del panel. | Captura del historial. | OK |
+| CA-28 | Un alumno no puede asignar ni editar rutinas de otros (403); solo el admin accede a `/panel/alumnos/<pk>/rutina/`. | Navegación directa como alumno. | Captura del 403. | OK |
 
 ---
 
@@ -125,12 +127,12 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-29 | Un alumno autenticado accede a `/mi/armar-rutina/` y ve el formulario de rutina propia. | Login como alumno. | Captura de la vista. | Pendiente |
-| CA-30 | Guardar crea o versiona `Routine(kind=self, is_current=True)`, deja la versión anterior como no vigente y registra la actividad `routine_self_created`. | Guardar dos veces y revisar BD/actividad. | Captura de versiones y del registro. | Pendiente |
-| CA-31 | Solo se ofrecen ejercicios activos; se exige al menos un ejercicio, `sets >= 1` y carga obligatoria. | Formulario vacío y con ejercicio inactivo. | Capturas de errores y del selector. | Pendiente |
-| CA-32 | El historial de rutinas propias se conserva y es visible para el entrenador en la pestaña Historial del alumno. | Crear dos versiones y abrir el historial. | Captura del historial. | Pendiente |
-| CA-33 | Crear o versionar la rutina propia no modifica ni reemplaza la rutina asignada por el entrenador. | Comparar ambas rutinas antes/después. | Captura de `/mi/routine/` y de la rutina propia. | Pendiente |
-| CA-34 | Un alumno no puede ver ni modificar la rutina propia de otro alumno (no existe endpoint con `pk`; se valida por sesión). | Intentar manipular parámetros/URL. | Captura del comportamiento. | Pendiente |
+| CA-29 | Un alumno autenticado accede a `/mi/armar-rutina/` y ve el formulario de rutina propia. | Login como alumno. | Captura de la vista. | OK |
+| CA-30 | Guardar crea o versiona `Routine(kind=self, is_current=True)`, deja la versión anterior como no vigente y registra la actividad `routine_self_created`. | Guardar dos veces y revisar BD/actividad. | Captura de versiones y del registro. | OK |
+| CA-31 | Solo se ofrecen ejercicios activos; se exige al menos un ejercicio, `sets >= 1` y carga obligatoria. | Formulario vacío y con ejercicio inactivo. | Capturas de errores y del selector. | OK |
+| CA-32 | El historial de rutinas propias se conserva y es visible para el entrenador en la pestaña Historial del alumno. | Crear dos versiones y abrir el historial. | Captura del historial. | OK |
+| CA-33 | Crear o versionar la rutina propia no modifica ni reemplaza la rutina asignada por el entrenador. | Comparar ambas rutinas antes/después. | Captura de `/mi/routine/` y de la rutina propia. | OK |
+| CA-34 | Un alumno no puede ver ni modificar la rutina propia de otro alumno (no existe endpoint con `pk`; se valida por sesión). | Intentar manipular parámetros/URL. | Captura del comportamiento. | OK |
 
 ---
 
@@ -142,13 +144,13 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-35 | El admin ve solo bloques con fecha mayor o igual a hoy, agrupados por fecha y ordenados por hora de inicio. | Revisar listado con bloques pasados y futuros. | Captura del listado. | Pendiente |
-| CA-36 | Crear un bloque exige fecha, hora de inicio y hora de término; la capacidad por defecto es 6 y el mínimo es 1. | Enviar formulario vacío y con capacidad 0. | Capturas de errores. | Pendiente |
-| CA-37 | Si la hora de término es menor o igual a la de inicio, se rechaza con "La hora de término debe ser posterior a la hora de inicio." | Crear bloque 10:00–09:00. | Captura del error. | Pendiente |
-| CA-38 | Editar un bloque actualiza sus datos y conserva las reservas existentes. | Editar hora/capacidad de un bloque con reservas. | Captura del bloque y sus reservas. | Pendiente |
-| CA-39 | Cerrar un bloque muestra primero la advertencia con los alumnos afectados; al confirmar, `is_open=False` y el bloque deja de aceptar reservas. | Cerrar bloque con y sin reservas. | Capturas de la advertencia y del estado cerrado. | Pendiente |
-| CA-40 | Reabrir un bloque lo deja `is_open=True` y vuelve a aparecer para reservas del alumno. | Reabrir y revisar `/mi/reservas/`. | Capturas de ambos estados. | Pendiente |
-| CA-41 | Un alumno no accede a `/panel/horarios/` ni a crear/editar/cerrar/reabrir bloques (403). | Navegación directa como alumno. | Captura del 403. | Pendiente |
+| CA-35 | El admin ve solo bloques con fecha mayor o igual a hoy, agrupados por fecha y ordenados por hora de inicio. | Revisar listado con bloques pasados y futuros. | Captura del listado. | OK |
+| CA-36 | Crear un bloque exige fecha, hora de inicio y hora de término; la capacidad por defecto es 6 y el mínimo es 1. | Enviar formulario vacío y con capacidad 0. | Capturas de errores. | OK |
+| CA-37 | Si la hora de término es menor o igual a la de inicio, se rechaza con "La hora de término debe ser posterior a la hora de inicio." | Crear bloque 10:00–09:00. | Captura del error. | OK |
+| CA-38 | Editar un bloque actualiza sus datos y conserva las reservas existentes. | Editar hora/capacidad de un bloque con reservas. | Captura del bloque y sus reservas. | OK |
+| CA-39 | Cerrar un bloque muestra primero la advertencia con los alumnos afectados; al confirmar, `is_open=False` y el bloque deja de aceptar reservas. | Cerrar bloque con y sin reservas. | Capturas de la advertencia y del estado cerrado. | OK |
+| CA-40 | Reabrir un bloque lo deja `is_open=True` y vuelve a aparecer para reservas del alumno. | Reabrir y revisar `/mi/reservas/`. | Capturas de ambos estados. | OK |
+| CA-41 | Un alumno no accede a `/panel/horarios/` ni a crear/editar/cerrar/reabrir bloques (403). | Navegación directa como alumno. | Captura del 403. | OK |
 
 ---
 
@@ -160,17 +162,17 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-42 | El alumno ve solo bloques abiertos con fecha mayor o igual a hoy, agrupados por día, con cupos restantes y su estado (disponible / reservado / lleno). | Revisar `/mi/reservas/` con distintos bloques. | Captura del listado. | Pendiente |
-| CA-43 | Reservar crea una `Reservation` activa y descuenta un cupo calculado como `capacity - activas`. | Reservar y recargar la tarjeta. | Captura antes/después del cupo. | Pendiente |
-| CA-44 | Una segunda reserva del mismo alumno en el mismo bloque se rechaza con "Ya tienes una reserva en este bloque." y no crea otro registro. | Reservar dos veces. | Captura del mensaje y conteo en BD. | Pendiente |
-| CA-45 | Un bloque lleno rechaza la reserva con "Sin disponibilidad para este horario." y no crea registro. | Llenar un bloque y reservar. | Captura del mensaje. | Pendiente |
-| CA-46 | Un bloque cerrado rechaza la reserva con "Este bloque ya está cerrado." | Reservar un bloque cerrado (petición directa). | Captura del mensaje. | Pendiente |
-| CA-47 | Cancelar marca `cancelled_at`, libera el cupo y permite volver a reservar. | Cancelar y volver a reservar. | Capturas del ciclo completo. | Pendiente |
-| CA-48 | Cancelar sin reserva activa devuelve "No tienes una reserva activa en este bloque." | Cancelar un bloque no reservado. | Captura del mensaje. | Pendiente |
-| CA-49 | Con HTMX, reservar/cancelar devuelve solo la tarjeta actualizada (200, sin layout completo); sin HTMX redirige con mensaje. | Repetir con y sin cabecera `HX-Request`. | Capturas y respuesta HTTP. | Pendiente |
-| CA-50 | Los endpoints de reservar/cancelar solo aceptan `POST` y exigen CSRF (GET → 405; POST sin token → 403). | Invocar por GET y sin token. | Capturas de ambos rechazos. | Pendiente |
-| CA-51 | Un alumno no puede ver ni cancelar reservas de otro alumno (403/404). | Manipular `pk` de bloque/reserva con otra sesión. | Captura del rechazo. | Pendiente |
-| CA-52 | Concurrencia: con capacidad `N`, `N+1` reservas simultáneas no sobrevenden. **Solo válido en PostgreSQL**; en SQLite `select_for_update()` no bloquea y la prueba se documenta como no aplicable. | Prueba de carga con Locust contra Postgres. | Reporte de Locust y conteo final. | Pendiente |
+| CA-42 | El alumno ve solo bloques abiertos con fecha mayor o igual a hoy, agrupados por día, con cupos restantes y su estado (disponible / reservado / lleno). | Revisar `/mi/reservas/` con distintos bloques. | Captura del listado. | OK |
+| CA-43 | Reservar crea una `Reservation` activa y descuenta un cupo calculado como `capacity - activas`. | Reservar y recargar la tarjeta. | Captura antes/después del cupo. | OK |
+| CA-44 | Una segunda reserva del mismo alumno en el mismo bloque se rechaza con "Ya tienes una reserva en este bloque." y no crea otro registro. | Reservar dos veces. | Captura del mensaje y conteo en BD. | OK |
+| CA-45 | Un bloque lleno rechaza la reserva con "Sin disponibilidad para este horario." y no crea registro. | Llenar un bloque y reservar. | Captura del mensaje. | OK |
+| CA-46 | Un bloque cerrado rechaza la reserva con "Este bloque ya está cerrado." | Reservar un bloque cerrado (petición directa). | Captura del mensaje. | OK |
+| CA-47 | Cancelar marca `cancelled_at`, libera el cupo y permite volver a reservar. | Cancelar y volver a reservar. | Capturas del ciclo completo. | OK |
+| CA-48 | Cancelar sin reserva activa devuelve "No tienes una reserva activa en este bloque." | Cancelar un bloque no reservado. | Captura del mensaje. | OK |
+| CA-49 | Con HTMX, reservar/cancelar devuelve solo la tarjeta actualizada (200, sin layout completo); sin HTMX redirige con mensaje. | Repetir con y sin cabecera `HX-Request`. | Capturas y respuesta HTTP. | OK |
+| CA-50 | Los endpoints de reservar/cancelar solo aceptan `POST` y exigen CSRF (GET → 405; POST sin token → 403). | Invocar por GET y sin token. | Capturas de ambos rechazos. | OK |
+| CA-51 | Un alumno no puede ver ni cancelar reservas de otro alumno (403/404). | Manipular `pk` de bloque/reserva con otra sesión. | Captura del rechazo. | OK |
+| CA-52 | Concurrencia: con capacidad `N`, `N+1` reservas simultáneas no sobrevenden. **Solo válido en PostgreSQL**; en SQLite `select_for_update()` no bloquea y la prueba se documenta como no aplicable. | Prueba de carga con Locust contra Postgres. | Reporte de Locust y conteo final. | N/A (SQLite) |
 
 > **Nota de entorno:** al usar `sqlite:///db.sqlite3`, CA-52 debe marcarse `N/A (SQLite)` o ejecutarse en un entorno PostgreSQL aislado. El resto de criterios sí es verificable en SQLite.
 
@@ -184,15 +186,15 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | CA | Criterio de aceptación | Verificación | Evidencia esperada | Estado |
 | --- | --- | --- | --- | --- |
-| CA-53 | El botón flotante "Asistente" abre un panel lateral (offcanvas) y el formulario se envía por HTMX a `student_ai_chat` sin recargar la página. | Abrir el chat en `/mi/armar-rutina/`. | Captura del panel y de la petición HTMX. | Pendiente |
-| CA-54 | Solo un alumno autenticado puede usar el endpoint; admin o anónimo reciben 403/redirección. | Llamar el endpoint con distintas sesiones. | Capturas de rechazo. | Pendiente |
-| CA-55 | Una consulta vacía responde "Escribe una consulta para el asistente." sin llamar a la API externa. | Enviar mensaje vacío. | Captura del mensaje. | Pendiente |
-| CA-56 | El prompt del sistema incluye el perfil del alumno y **solo** la lista de ejercicios activos del catálogo. | Inspeccionar/loguear el prompt en un entorno controlado o test unitario del servicio. | Evidencia del prompt y test. | Pendiente |
-| CA-57 | La respuesta en Markdown se convierte a HTML y se agrega al historial del chat. | Enviar una consulta con respuesta real. | Captura de la respuesta renderizada. | Pendiente |
-| CA-58 | Sin `DEEPSEEK_API_KEY`, el chat responde "El asistente no está configurado. Avisa a tu profesor." y no realiza llamada externa. | Ejecutar con la variable vacía. | Captura del mensaje. | Pendiente |
-| CA-59 | Ante un error de la API, se muestra un mensaje genérico en español y la vista no falla con 500. | Simular error de red/clave inválida. | Captura del mensaje. | Pendiente |
-| CA-60 | El asistente no crea ni guarda rutinas: tras la consulta no aparecen nuevas `Routine` ni `RoutineItem`. | Contar registros antes/después. | Captura del conteo. | Pendiente |
-| CA-61 | La recomendación se entrega en español de Chile y no incluye ejercicios fuera del catálogo activo (validación cualitativa con casos de lesión/equipo). | 3 consultas con perfiles distintos. | Transcripciones y análisis. | Pendiente |
+| CA-53 | El botón flotante "Asistente" abre un panel lateral (offcanvas) y el formulario se envía por HTMX a `student_ai_chat` sin recargar la página. | Abrir el chat en `/mi/armar-rutina/`. | Captura del panel y de la petición HTMX. | OK |
+| CA-54 | Solo un alumno autenticado puede usar el endpoint; admin o anónimo reciben 403/redirección. | Llamar el endpoint con distintas sesiones. | Capturas de rechazo. | OK |
+| CA-55 | Una consulta vacía responde "Escribe una consulta para el asistente." sin llamar a la API externa. | Enviar mensaje vacío. | Captura del mensaje. | OK |
+| CA-56 | El prompt del sistema incluye el perfil del alumno y **solo** la lista de ejercicios activos del catálogo. | Inspeccionar/loguear el prompt en un entorno controlado o test unitario del servicio. | Evidencia del prompt y test. | OK |
+| CA-57 | La respuesta en Markdown se convierte a HTML y se agrega al historial del chat. | Enviar una consulta con respuesta real. | Captura de la respuesta renderizada. | OK |
+| CA-58 | Sin `DEEPSEEK_API_KEY`, el chat responde "El asistente no está configurado. Avisa a tu profesor." y no realiza llamada externa. | Ejecutar con la variable vacía. | Captura del mensaje. | OK |
+| CA-59 | Ante un error de la API, se muestra un mensaje genérico en español y la vista no falla con 500. | Simular error de red/clave inválida. | Captura del mensaje. | OK |
+| CA-60 | El asistente no crea ni guarda rutinas: tras la consulta no aparecen nuevas `Routine` ni `RoutineItem`. | Contar registros antes/después. | Captura del conteo. | OK |
+| CA-61 | La recomendación se entrega en español de Chile y no incluye ejercicios fuera del catálogo activo (validación cualitativa con casos de lesión/equipo). | 3 consultas con perfiles distintos. | Transcripciones y análisis. | OK (simulado) |
 
 ---
 
@@ -200,13 +202,13 @@ Convención de identificadores: `RF-XX` requerimiento funcional, `CA-YY` criteri
 
 | ID | Control | Criterio | Estado |
 | --- | --- | --- | --- |
-| CT-01 | Privacidad de datos | Un alumno solo ve sus propios datos (rutina, reservas, perfil); el admin ve todo. | Pendiente |
-| CT-02 | Idioma | Todo texto de interfaz, error y etiqueta está en español (Chile). | Pendiente |
-| CT-03 | Sin nombre hardcodeado | Ninguna plantilla o vista menciona el nombre del entrenador; se usa "tu profesor"/"tu entrenador". | Pendiente |
-| CT-04 | Sin CDN | Bootstrap, HTMX y JS están vendorizados en `static/`; no hay URLs externas de CDN. | Pendiente |
-| CT-05 | Navegación sin JS | Login, panel, listados y reservas funcionan con JavaScript deshabilitado (HTMX solo mejora). | Pendiente |
-| CT-06 | Responsive | Las vistas del alumno son usables en viewport móvil (360–430 px). | Pendiente |
-| CT-07 | Sin secretos en Git | `.env` y `db.sqlite3` no están versionados. | Pendiente |
+| CT-01 | Privacidad de datos | Un alumno solo ve sus propios datos (rutina, reservas, perfil); el admin ve todo. | OK |
+| CT-02 | Idioma | Todo texto de interfaz, error y etiqueta está en español (Chile). | OK |
+| CT-03 | Sin nombre hardcodeado | Ninguna plantilla o vista menciona el nombre del entrenador; se usa "tu profesor"/"tu entrenador". | OK |
+| CT-04 | Sin CDN | Bootstrap, HTMX y JS están vendorizados en `static/`; no hay URLs externas de CDN. | OK |
+| CT-05 | Navegación sin JS | Login, panel, listados y reservas funcionan con JavaScript deshabilitado (HTMX solo mejora). | OK |
+| CT-06 | Responsive | Las vistas del alumno son usables en viewport móvil (360–430 px). | OK |
+| CT-07 | Sin secretos en Git | `.env` y `db.sqlite3` no están versionados. | OK |
 
 ---
 
@@ -230,7 +232,7 @@ Reglas:
 - Para capturas, incluir fecha/hora visible y la URL en pantalla.
 - Para respuestas HTTP, adjuntar `.txt` o `.har` con código de estado y cuerpo relevante.
 - Las evidencias temporales (`*.png`, `*.html`, `*.csv`, `*.har`, reportes de Locust) quedan ignoradas por Git; solo se versiona este mapa.
-- Registrar en la columna **Estado**: `OK`, `Falla`, `Bloqueado` o `N/A`, y abrir un issue por cada `Falla`.
+- Registrar en la columna **Estado**: `OK`, `OK (simulado)`, `Falla`, `Bloqueado` o `N/A`, y abrir un issue por cada `Falla`.
 
 ---
 
