@@ -5,3 +5,10 @@ __pycache__/
 staticfiles/
 db.sqlite3
 .ruff_cache/
+.coverage
+htmlcov/
+
+# QA evidence: temporary reports and artifacts stay out of Git,
+# but the requirements map is a tracked deliverable.
+evidencias_qa/*
+!evidencias_qa/00_mapa_requerimientos.md
