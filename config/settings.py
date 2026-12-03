@@ -2,6 +2,7 @@
 Django settings for the gym management project.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,19 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="").strip()
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+if "RENDER_EXTERNAL_HOSTNAME" in os.environ and RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 DEEPSEEK_API_KEY = env("DEEPSEEK_API_KEY", default="")
 
 INSTALLED_APPS = [
