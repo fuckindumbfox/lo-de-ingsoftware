@@ -25,13 +25,37 @@ ASSETS = (
         "https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js",
         Path("static") / "js" / "htmx.min.js",
     ),
+    (
+        "https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js",
+        Path("static") / "js" / "workbox-sw.js",
+    ),
+    (
+        "https://storage.googleapis.com/workbox-cdn/releases/7.3.0/"
+        "workbox-core.prod.js",
+        Path("static") / "js" / "workbox" / "workbox-core.prod.js",
+    ),
+    (
+        "https://storage.googleapis.com/workbox-cdn/releases/7.3.0/"
+        "workbox-routing.prod.js",
+        Path("static") / "js" / "workbox" / "workbox-routing.prod.js",
+    ),
+    (
+        "https://storage.googleapis.com/workbox-cdn/releases/7.3.0/"
+        "workbox-strategies.prod.js",
+        Path("static") / "js" / "workbox" / "workbox-strategies.prod.js",
+    ),
+    (
+        "https://storage.googleapis.com/workbox-cdn/releases/7.3.0/"
+        "workbox-expiration.prod.js",
+        Path("static") / "js" / "workbox" / "workbox-expiration.prod.js",
+    ),
 )
 
 
 class Command(BaseCommand):
     help = (
-        "Download Bootstrap 5.3 CSS, Bootstrap bundle JS and HTMX 2.x "
-        "into the static directory."
+        "Download Bootstrap 5.3 CSS, Bootstrap bundle JS, HTMX 2.x and "
+        "Workbox 7.3 into the static directory."
     )
 
     def add_arguments(self, parser):

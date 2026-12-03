@@ -1,5 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import validate_password
+
+from .models import User
 
 
 class SpanishAuthenticationForm(AuthenticationForm):
@@ -24,9 +27,24 @@ class SpanishAuthenticationForm(AuthenticationForm):
     )
 
 
-class StudentCreateForm(forms.Form):
+class AdminCreateStudentForm(forms.Form):
+    username = forms.CharField(
+        label="Usuario",
+        max_length=150,
+        error_messages={
+            "required": "El nombre de usuario es obligatorio.",
+        },
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "autofocus": True,
+                "autocomplete": "off",
+                "placeholder": "Ej. ana-perez",
+            }
+        ),
+    )
     first_name = forms.CharField(
-        label="Nombre completo",
+        label="Nombre",
         max_length=150,
         error_messages={
             "required": "El nombre del alumno es obligatorio.",
@@ -34,8 +52,40 @@ class StudentCreateForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "autofocus": True,
-                "placeholder": "Ej. Ana Pérez",
+                "placeholder": "Ej. Ana",
+            }
+        ),
+    )
+    last_name = forms.CharField(
+        label="Apellido",
+        max_length=150,
+        error_messages={
+            "required": "El apellido del alumno es obligatorio.",
+        },
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Ej. Pérez",
+            }
+        ),
+    )
+    email = forms.EmailField(
+        label="Correo electrónico",
+        required=False,
+        widget=forms.EmailInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Ej. ana@correo.cl",
+            }
+        ),
+    )
+    password = forms.CharField(
+        label="Contraseña inicial",
+        help_text="Mínimo 8 caracteres.",
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
             }
         ),
     )
@@ -47,32 +97,6 @@ class StudentCreateForm(forms.Form):
             attrs={
                 "class": "form-control",
                 "placeholder": "+56 9 1234 5678",
-            }
-        ),
-    )
-    weight_kg = forms.DecimalField(
-        label="Peso (kg)",
-        max_digits=5,
-        decimal_places=2,
-        min_value=0,
-        required=False,
-        widget=forms.NumberInput(
-            attrs={
-                "class": "form-control",
-                "step": "0.01",
-                "placeholder": "Ej. 72.50",
-            }
-        ),
-    )
-    height_cm = forms.IntegerField(
-        label="Altura (cm)",
-        min_value=1,
-        max_value=300,
-        required=False,
-        widget=forms.NumberInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Ej. 170",
             }
         ),
     )
@@ -98,3 +122,16 @@ class StudentCreateForm(forms.Form):
             }
         ),
     )
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(
+                "Ya existe una cuenta con ese nombre de usuario."
+            )
+        return username
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        validate_password(password)
+        return password

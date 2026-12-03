@@ -1,6 +1,9 @@
+import os
 from io import StringIO
+from unittest import mock
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -257,66 +260,132 @@ class StudentAdminViewTests(TestCase):
         self.assertContains(response, "Ana Pérez")
         self.assertNotContains(response, "Bruno")
 
-    def test_create_student_with_profile_and_show_credentials_once(self):
+    def test_admin_creates_student_with_account_and_profile(self):
         response = self.client.post(
             reverse("panel_student_create"),
             {
-                "first_name": "Carla Soto",
+                "username": "carla-soto",
+                "first_name": "Carla",
+                "last_name": "Soto",
+                "email": "carla@correo.cl",
+                "password": "ClaveSegura-2026",
                 "phone": "+56 9 5555 1234",
-                "weight_kg": "65.50",
-                "height_cm": "165",
                 "goal": "Fuerza",
                 "injuries": "Molestia en rodilla",
             },
         )
 
+        created = User.objects.get(username="carla-soto")
+        detail_url = reverse("panel_student_detail", args=[created.pk])
         self.assertEqual(response.status_code, 302)
-        created = User.objects.get(first_name="Carla Soto")
+        self.assertEqual(response.url, detail_url)
         self.assertEqual(created.role, User.Role.STUDENT)
+        self.assertEqual(created.get_full_name(), "Carla Soto")
+        self.assertEqual(created.email, "carla@correo.cl")
         self.assertEqual(created.phone, "+56 9 5555 1234")
-        self.assertEqual(created.username, "carla-soto")
-        self.assertEqual(created.student_profile.weight_kg, 65.50)
-        self.assertEqual(created.student_profile.height_cm, 165)
+        self.assertTrue(created.check_password("ClaveSegura-2026"))
         self.assertEqual(created.student_profile.goal, "Fuerza")
-        self.assertEqual(
-            created.student_profile.injuries,
-            "Molestia en rodilla",
+        self.assertEqual(created.student_profile.injuries, "Molestia en rodilla")
+
+        detail = self.client.get(detail_url)
+        self.assertContains(detail, "Alumno creado correctamente.")
+
+        event = StudentActivityLog.objects.get(
+            student=created,
+            action_type=StudentActivityLog.ActionType.ACCOUNT_CREATED,
+        )
+        self.assertEqual(event.actor, self.admin)
+        self.assertEqual(event.description, "Cuenta creada por el entrenador")
+
+    def test_create_allows_optional_email_and_profile_fields(self):
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {
+                "username": "sin-correo",
+                "first_name": "Sin",
+                "last_name": "Correo",
+                "email": "",
+                "password": "ClaveSegura-2026",
+                "phone": "",
+                "goal": "",
+                "injuries": "",
+            },
         )
 
-        credentials = self.client.session["student_credentials"]
-        self.assertEqual(credentials["username"], created.username)
-        self.assertEqual(len(credentials["password"]), 12)
-        self.assertTrue(created.check_password(credentials["password"]))
+        self.assertEqual(response.status_code, 302)
+        created = User.objects.get(username="sin-correo")
+        self.assertEqual(created.email, "")
+        self.assertEqual(created.phone, "")
+        self.assertEqual(created.student_profile.goal, "")
+        self.assertEqual(created.student_profile.injuries, "")
 
-        detail = self.client.get(response.url)
-        self.assertContains(detail, "Credenciales temporales")
-        self.assertContains(detail, credentials["password"])
-        self.assertNotIn("student_credentials", self.client.session)
+    def test_create_rejects_a_duplicate_username(self):
+        student_count = User.objects.count()
 
-        second_view = self.client.get(response.url)
-        self.assertNotContains(second_view, credentials["password"])
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {
+                "username": "student-ana",
+                "first_name": "Otra",
+                "last_name": "Persona",
+                "password": "ClaveSegura-2026",
+            },
+        )
 
-    def test_create_requires_a_name(self):
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(
+            response.context["form"],
+            "username",
+            "Ya existe una cuenta con ese nombre de usuario.",
+        )
+        self.assertEqual(User.objects.count(), student_count)
+
+    def test_create_rejects_a_weak_password(self):
+        response = self.client.post(
+            reverse("panel_student_create"),
+            {
+                "username": "clave-debil",
+                "first_name": "Clave",
+                "last_name": "Debil",
+                "password": "123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("password", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="clave-debil").exists())
+
+    def test_create_requires_username_name_and_password(self):
         student_count = User.objects.filter(role=User.Role.STUDENT).count()
 
         response = self.client.post(
             reverse("panel_student_create"),
             {
+                "username": "",
                 "first_name": "",
-                "phone": "+56 9 5555 1234",
-                "weight_kg": "",
-                "height_cm": "",
+                "last_name": "",
+                "email": "",
+                "password": "",
+                "phone": "",
                 "goal": "",
                 "injuries": "",
             },
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "El nombre del alumno es obligatorio.")
+        form = response.context["form"]
+        for field in ("username", "first_name", "last_name", "password"):
+            with self.subTest(field=field):
+                self.assertIn(field, form.errors)
         self.assertEqual(
             User.objects.filter(role=User.Role.STUDENT).count(),
             student_count,
         )
+
+    def test_list_page_has_the_new_student_button(self):
+        response = self.client.get(reverse("panel_student_list"))
+
+        self.assertContains(response, "+ Nuevo Alumno")
 
     def test_detail_tabs_render(self):
         detail_url = reverse(
@@ -468,3 +537,86 @@ class StudentActivityLogModelTests(TestCase):
                 self.assertTrue(event.badge_class.startswith("text-bg-"))
                 event.full_clean()
                 self.assertEqual(str(event), f"{self.student} - {label}")
+
+
+class CreateAdminCommandTests(TestCase):
+    ENV_KEYS = {"ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD"}
+
+    def _call_command(self, **env):
+        cleaned = {
+            key: value for key, value in os.environ.items() if key not in self.ENV_KEYS
+        }
+        cleaned.update(env)
+        output = StringIO()
+        with mock.patch.dict(os.environ, cleaned, clear=True):
+            call_command("create_admin", stdout=output)
+        return output.getvalue()
+
+    def test_creates_admin_from_environment(self):
+        output = self._call_command(
+            ADMIN_USERNAME="entrenador",
+            ADMIN_EMAIL="entrenador@gym.local",
+            ADMIN_PASSWORD="prod-pass-123",
+        )
+
+        admin = User.objects.get(username="entrenador")
+        self.assertEqual(admin.role, User.Role.ADMIN)
+        self.assertEqual(admin.email, "entrenador@gym.local")
+        self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.check_password("prod-pass-123"))
+        self.assertTrue(output.isascii())
+        self.assertIn("Created admin user 'entrenador'.", output)
+
+    def test_uses_defaults_when_optional_variables_are_absent(self):
+        self._call_command(ADMIN_PASSWORD="prod-pass-123")
+
+        admin = User.objects.get(username="admin")
+        self.assertEqual(admin.email, "admin@gym.local")
+        self.assertEqual(admin.role, User.Role.ADMIN)
+        self.assertTrue(admin.check_password("prod-pass-123"))
+
+    def test_rerun_updates_the_existing_admin(self):
+        self._call_command(
+            ADMIN_EMAIL="first@gym.local",
+            ADMIN_PASSWORD="first-pass",
+        )
+        output = self._call_command(
+            ADMIN_EMAIL="second@gym.local",
+            ADMIN_PASSWORD="second-pass",
+        )
+
+        self.assertEqual(User.objects.filter(username="admin").count(), 1)
+        admin = User.objects.get(username="admin")
+        self.assertEqual(admin.email, "second@gym.local")
+        self.assertTrue(admin.check_password("second-pass"))
+        self.assertFalse(admin.check_password("first-pass"))
+        self.assertIn("Updated admin user 'admin'.", output)
+
+    def test_promotes_an_existing_user_instead_of_duplicating(self):
+        User.objects.create_user(
+            username="admin",
+            password="student-pass",
+            email="old@example.com",
+        )
+
+        self._call_command(ADMIN_PASSWORD="prod-pass-123")
+
+        self.assertEqual(User.objects.count(), 1)
+        admin = User.objects.get(username="admin")
+        self.assertEqual(admin.role, User.Role.ADMIN)
+        self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.check_password("prod-pass-123"))
+
+    def test_missing_password_aborts_with_a_clear_error(self):
+        with self.assertRaisesMessage(CommandError, "ADMIN_PASSWORD"):
+            self._call_command()
+
+        self.assertFalse(User.objects.filter(username="admin").exists())
+
+    def test_empty_password_aborts_with_a_clear_error(self):
+        with self.assertRaisesMessage(CommandError, "ADMIN_PASSWORD"):
+            self._call_command(ADMIN_PASSWORD="   ")
+
+        self.assertFalse(User.objects.filter(username="admin").exists())

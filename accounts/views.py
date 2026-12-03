@@ -19,12 +19,10 @@ from scheduling.models import Reservation, TimeBlock
 from scheduling.services import BookingError, book_block, cancel_reservation
 
 from .decorators import admin_required, student_required
-from .forms import SpanishAuthenticationForm, StudentCreateForm
+from .forms import AdminCreateStudentForm, SpanishAuthenticationForm
 from .mixins import AdminRequiredMixin, StudentRequiredMixin
 from .models import StudentActivityLog, User
-from .services import create_student, log_activity
-
-STUDENT_CREDENTIALS_SESSION_KEY = "student_credentials"
+from .services import create_student_account, log_activity
 
 
 class RoleBasedLoginView(LoginView):
@@ -104,26 +102,24 @@ def panel_student_list(request):
 @admin_required
 def panel_student_create(request):
     if request.method == "POST":
-        form = StudentCreateForm(request.POST)
+        form = AdminCreateStudentForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
-            student, password = create_student(
+            student = create_student_account(
+                username=data["username"],
                 first_name=data["first_name"],
+                last_name=data["last_name"],
+                email=data["email"],
+                password=data["password"],
                 phone=data["phone"],
-                weight_kg=data["weight_kg"],
-                height_cm=data["height_cm"],
                 goal=data["goal"],
                 injuries=data["injuries"],
+                created_by=request.user,
             )
-            request.session[STUDENT_CREDENTIALS_SESSION_KEY] = {
-                "student_id": student.pk,
-                "username": student.username,
-                "password": password,
-            }
             messages.success(request, "Alumno creado correctamente.")
             return redirect("panel_student_detail", pk=student.pk)
     else:
-        form = StudentCreateForm()
+        form = AdminCreateStudentForm()
 
     return render(request, "accounts/student_form.html", {"form": form})
 
@@ -131,12 +127,6 @@ def panel_student_create(request):
 @admin_required
 def panel_student_detail(request, pk):
     student = _get_student(pk)
-    credentials = request.session.get(STUDENT_CREDENTIALS_SESSION_KEY)
-
-    if credentials and credentials.get("student_id") == student.pk:
-        credentials = request.session.pop(STUDENT_CREDENTIALS_SESSION_KEY)
-    else:
-        credentials = None
 
     return render(
         request,
@@ -144,7 +134,6 @@ def panel_student_detail(request, pk):
         {
             "student": student,
             "profile": getattr(student, "student_profile", None),
-            "credentials": credentials,
             "active_tab": "datos",
         },
     )

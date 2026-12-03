@@ -321,6 +321,14 @@ class Command(BaseCommand):
         action = StudentActivityLog.ActionType
 
         for student, _password in students[:3]:
+            self._add_activity(
+                student=student,
+                actor=admin,
+                action_type=action.ACCOUNT_CREATED,
+                description="Cuenta creada por el entrenador",
+                created_at=now - timedelta(days=30),
+            )
+
             routine = (
                 student.routines.filter(
                     kind=Routine.Kind.ASSIGNED,

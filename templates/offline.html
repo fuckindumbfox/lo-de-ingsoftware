@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Sin conexión · Gimnasio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 26rem;
+      text-align: center;
+    }
+
+    .emblem {
+      width: 5rem;
+      height: 5rem;
+      margin: 0 auto 1.5rem;
+      display: block;
+      color: #2dd4bf;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 1.75rem;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0 0 1.5rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem 1.5rem;
+      border: 0;
+      border-radius: 0.65rem;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: #115e59;
+    }
+
+    .hint {
+      margin: 1.25rem 0 0;
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor"
+         stroke-width="5" stroke-linecap="round" aria-hidden="true">
+      <path d="M23 32h18" />
+      <path d="M15 24v16M23 20v24M41 20v24M49 24v16" />
+    </svg>
+    <h1>Sin conexión</h1>
+    <p>No pudimos conectarnos a internet. Revisa tu conexión y vuelve a intentarlo.</p>
+    <button type="button" onclick="window.location.reload()">Reintentar</button>
+    <p class="hint">Cuando vuelvas a estar en línea, tus datos se cargarán normalmente.</p>
+  </main>
+</body>
+</html>

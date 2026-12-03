@@ -12,7 +12,7 @@
   <div class="col-12 col-lg-8 col-xl-7">
     <div class="card">
       <div class="card-body p-4">
-        <p class="text-body-secondary">Completa los datos de la cuenta y del perfil. La contraseña temporal se mostrará una sola vez al crear el alumno.</p>
+        <p class="text-body-secondary">Define el usuario y la contraseña inicial que compartirás con el alumno. Los datos del perfil son opcionales.</p>
 
         <form method="post" novalidate>
           {% csrf_token %}
@@ -24,6 +24,9 @@
             <div class="mb-3">
               <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
               {{ field }}
+              {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+              {% endif %}
               {% for error in field.errors %}
                 <div class="text-danger small mt-1">{{ error }}</div>
               {% endfor %}

@@ -57,3 +57,43 @@ def create_student(
     )
 
     return user, password
+
+
+@transaction.atomic
+def create_student_account(
+    *,
+    username,
+    first_name,
+    last_name,
+    password,
+    email="",
+    phone="",
+    goal="",
+    injuries="",
+    created_by,
+):
+    """Create an admin-managed student account with its profile."""
+    user = User.objects.create_user(
+        username=username,
+        password=password,
+        first_name=first_name.strip(),
+        last_name=last_name.strip(),
+        email=email.strip(),
+        phone=phone.strip(),
+        role=User.Role.STUDENT,
+    )
+    StudentProfile.objects.update_or_create(
+        user=user,
+        defaults={
+            "goal": goal.strip(),
+            "injuries": injuries.strip(),
+        },
+    )
+    log_activity(
+        student=user,
+        actor=created_by,
+        action_type=StudentActivityLog.ActionType.ACCOUNT_CREATED,
+        description="Cuenta creada por el entrenador",
+    )
+
+    return user

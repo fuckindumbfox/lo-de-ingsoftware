@@ -48,6 +48,7 @@ class StudentProfile(models.Model):
 
 class StudentActivityLog(models.Model):
     class ActionType(models.TextChoices):
+        ACCOUNT_CREATED = "account_created", "Cuenta creada"
         ROUTINE_ASSIGNED = "routine_assigned", "Rutina asignada"
         ROUTINE_SELF_CREATED = "routine_self_created", "Rutina propia creada"
         BOOKING_CREATED = "booking_created", "Reserva creada"
@@ -56,6 +57,7 @@ class StudentActivityLog(models.Model):
         PROFILE_UPDATED = "profile_updated", "Perfil actualizado"
 
     BADGE_CLASSES = {
+        ActionType.ACCOUNT_CREATED: "text-bg-primary",
         ActionType.ROUTINE_ASSIGNED: "text-bg-primary",
         ActionType.ROUTINE_SELF_CREATED: "text-bg-info",
         ActionType.BOOKING_CREATED: "text-bg-success",

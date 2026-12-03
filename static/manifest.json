@@ -1,0 +1,25 @@
+{
+  "name": "Gimnasio - Rutinas y reservas",
+  "short_name": "Gimnasio",
+  "description": "Revisa tu rutina, reserva tus bloques horarios y sigue tu bitácora de entrenamiento.",
+  "lang": "es-CL",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0f766e",
+  "background_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
