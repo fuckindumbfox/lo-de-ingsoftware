@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -6,6 +7,8 @@ from accounts.decorators import admin_required
 
 from .forms import ExerciseForm
 from .models import Exercise
+
+PAGE_SIZE = 25
 
 
 @admin_required
@@ -15,11 +18,19 @@ def exercise_list(request):
     if query:
         exercises = exercises.filter(name__icontains=query)
 
+    paginator = Paginator(exercises, PAGE_SIZE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     is_htmx = request.headers.get("HX-Request") == "true"
     template_name = (
         "catalog/_exercise_list.html" if is_htmx else "catalog/exercise_list.html"
     )
-    context = {"exercises": exercises, "query": query}
+    context = {
+        "exercises": page_obj.object_list,
+        "page_obj": page_obj,
+        "page_range": paginator.get_elided_page_range(page_obj.number),
+        "query": query,
+    }
     return render(request, template_name, context)
 
 

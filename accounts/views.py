@@ -2,6 +2,7 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.contrib.auth.views import LoginView
+from django.core.paginator import Paginator
 from django.db.models import Count, Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -23,6 +24,8 @@ from .forms import AdminCreateStudentForm, SpanishAuthenticationForm
 from .mixins import AdminRequiredMixin, StudentRequiredMixin
 from .models import StudentActivityLog, User
 from .services import create_student_account, log_activity
+
+PAGE_SIZE = 25
 
 
 class RoleBasedLoginView(LoginView):
@@ -92,10 +95,18 @@ def panel_student_list(request):
         )
 
     students = students.order_by("first_name", "last_name", "username")
+    paginator = Paginator(students, PAGE_SIZE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "accounts/student_list.html",
-        {"students": students, "query": query},
+        {
+            "students": page_obj.object_list,
+            "page_obj": page_obj,
+            "page_range": paginator.get_elided_page_range(page_obj.number),
+            "query": query,
+        },
     )
 
 

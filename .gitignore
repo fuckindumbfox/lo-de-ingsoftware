@@ -15,6 +15,7 @@ evidencias_qa/*
 !evidencias_qa/00_mapa_requerimientos.md
 !evidencias_qa/01_funcionales_unitarias_integracion.md
 !evidencias_qa/02_rendimiento_estres.md
+!evidencias_qa/03_seguridad_correcciones_regresion.md
 !evidencias_qa/bugs_detectados.md
 !evidencias_qa/seed_rendimiento.py
 !evidencias_qa/locustfile.py

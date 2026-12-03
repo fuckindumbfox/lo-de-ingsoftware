@@ -34,6 +34,10 @@ if not DEBUG:
 
 DEEPSEEK_API_KEY = env("DEEPSEEK_API_KEY", default="")
 
+# Never let the automated test suite reach the real AI provider.
+if "test" in sys.argv:
+    DEEPSEEK_API_KEY = ""
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -78,6 +82,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {"default": env.db("DATABASE_URL")}
+
+# SQLite serializes writes: a busy timeout lets concurrent requests wait for
+# the lock instead of failing with "database is locked" during local use.
+# PostgreSQL keeps its own configuration untouched.
+if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+    DATABASES["default"].setdefault("OPTIONS", {})
+    DATABASES["default"]["OPTIONS"].setdefault("timeout", 20)
 
 AUTH_USER_MODEL = "accounts.User"
 

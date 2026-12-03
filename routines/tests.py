@@ -19,6 +19,7 @@ from .services import (
     AIServiceError,
     get_ai_routine_advice,
     group_workout_logs_by_week,
+    render_ai_markdown,
 )
 
 
@@ -603,6 +604,53 @@ class AIChatViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+
+class AIMarkdownSanitizationTests(TestCase):
+    def test_markdown_formatting_is_preserved(self):
+        rendered = render_ai_markdown("**Fuerza**\n\n- Sentadilla\n- Remo")
+
+        self.assertIn("<strong>Fuerza</strong>", rendered)
+        self.assertIn("<li>Sentadilla</li>", rendered)
+
+    def test_raw_html_is_escaped_instead_of_rendered(self):
+        rendered = render_ai_markdown("<script>alert(1)</script>")
+
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;", rendered)
+
+    def test_image_payload_is_escaped_instead_of_rendered(self):
+        rendered = render_ai_markdown("<img src=x onerror=alert(1)>")
+
+        self.assertNotIn("<img", rendered)
+        self.assertIn("&lt;img", rendered)
+
+    def test_javascript_links_are_neutralized(self):
+        rendered = render_ai_markdown("[haz clic](javascript:alert(1))")
+
+        self.assertNotIn("javascript:", rendered)
+        self.assertIn('href="#"', rendered)
+
+    def test_obfuscated_and_dangerous_url_schemes_are_neutralized(self):
+        payloads = (
+            "[x](JaVaScRiPt:alert(1))",
+            "[x](data:text/html;base64,PHNjcmlwdD4=)",
+            "[x](//evil.example/ruta)",
+        )
+
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                rendered = render_ai_markdown(payload)
+
+                self.assertNotIn("javascript", rendered.lower())
+                self.assertNotIn("data:", rendered.lower())
+                self.assertNotIn('href="//', rendered.lower())
+                self.assertIn('href="#"', rendered)
+
+    def test_safe_links_are_kept(self):
+        rendered = render_ai_markdown("[sitio](https://ejemplo.cl)")
+
+        self.assertIn('href="https://ejemplo.cl"', rendered)
 
 
 class AIServiceTests(TestCase):

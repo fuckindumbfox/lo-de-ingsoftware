@@ -1,4 +1,3 @@
-import markdown
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,7 +9,7 @@ from accounts.services import log_activity
 
 from .forms import WorkoutLogEntryFormSet, WorkoutLogForm
 from .models import Routine, WorkoutLog
-from .services import AIServiceError, get_ai_routine_advice
+from .services import AIServiceError, get_ai_routine_advice, render_ai_markdown
 
 AI_ERROR_MESSAGES = {
     "missing_api_key": ("El asistente no está configurado. Avisa a tu profesor."),
@@ -56,7 +55,7 @@ def ai_chat_view(request):
         request,
         "routines/partials/chat_bubble.html",
         {
-            "advice": markdown.markdown(advice),
+            "advice": render_ai_markdown(advice),
             "user_message": user_message,
         },
     )

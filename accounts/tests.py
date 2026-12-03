@@ -260,6 +260,59 @@ class StudentAdminViewTests(TestCase):
         self.assertContains(response, "Ana Pérez")
         self.assertNotContains(response, "Bruno")
 
+    def test_list_paginates_twenty_five_students_per_page(self):
+        User.objects.bulk_create(
+            [
+                User(
+                    username=f"page-student-{index:02d}",
+                    first_name=f"Alumno {index:02d}",
+                    role=User.Role.STUDENT,
+                )
+                for index in range(1, 31)
+            ]
+        )
+
+        first_page = self.client.get(reverse("panel_student_list"))
+        self.assertEqual(len(first_page.context["students"]), 25)
+        self.assertEqual(first_page.context["page_obj"].number, 1)
+        self.assertContains(first_page, "Mostrando 1 a 25 de 31 registros")
+        self.assertContains(first_page, "Siguiente")
+
+        second_page = self.client.get(reverse("panel_student_list"), {"page": 2})
+        self.assertEqual(len(second_page.context["students"]), 6)
+        self.assertEqual(second_page.context["page_obj"].number, 2)
+        self.assertContains(second_page, "Mostrando 26 a 31 de 31 registros")
+
+    def test_pagination_keeps_the_search_query_and_handles_invalid_pages(self):
+        User.objects.bulk_create(
+            [
+                User(
+                    username=f"search-student-{index:02d}",
+                    first_name=f"Buscado {index:02d}",
+                    role=User.Role.STUDENT,
+                )
+                for index in range(1, 31)
+            ]
+        )
+
+        response = self.client.get(
+            reverse("panel_student_list"),
+            {"q": "Buscado", "page": 2},
+        )
+        self.assertContains(response, "q=Buscado")
+        self.assertNotContains(response, "??")
+        self.assertEqual(response.context["page_obj"].number, 2)
+
+        beyond = self.client.get(
+            reverse("panel_student_list"),
+            {"page": 999},
+        )
+        self.assertEqual(beyond.status_code, 200)
+        self.assertEqual(
+            beyond.context["page_obj"].number,
+            beyond.context["page_obj"].paginator.num_pages,
+        )
+
     def test_admin_creates_student_with_account_and_profile(self):
         response = self.client.post(
             reverse("panel_student_create"),

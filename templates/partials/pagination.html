@@ -1,0 +1,52 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3" aria-label="Paginación de resultados">
+    <p class="text-center text-body-secondary small mb-2">Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} registros</p>
+    <ul class="pagination pagination-sm justify-content-center flex-wrap mb-0">
+      <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+        {% if page_obj.has_previous %}
+          <a class="page-link"
+             href="{% querystring page=page_obj.previous_page_number %}"
+             {% if hx_target %}hx-get="{% querystring page=page_obj.previous_page_number %}"
+             hx-target="{{ hx_target }}"
+             hx-select="{{ hx_target }}"
+             hx-swap="outerHTML"
+             hx-push-url="true"{% endif %}>Anterior</a>
+        {% else %}
+          <span class="page-link">Anterior</span>
+        {% endif %}
+      </li>
+      {% for number in page_range %}
+        {% if number == page_obj.number %}
+          <li class="page-item active" aria-current="page">
+            <span class="page-link">{{ number }}</span>
+          </li>
+        {% elif number == "…" %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% else %}
+          <li class="page-item">
+            <a class="page-link"
+               href="{% querystring page=number %}"
+               {% if hx_target %}hx-get="{% querystring page=number %}"
+               hx-target="{{ hx_target }}"
+               hx-select="{{ hx_target }}"
+               hx-swap="outerHTML"
+               hx-push-url="true"{% endif %}>{{ number }}</a>
+          </li>
+        {% endif %}
+      {% endfor %}
+      <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+        {% if page_obj.has_next %}
+          <a class="page-link"
+             href="{% querystring page=page_obj.next_page_number %}"
+             {% if hx_target %}hx-get="{% querystring page=page_obj.next_page_number %}"
+             hx-target="{{ hx_target }}"
+             hx-select="{{ hx_target }}"
+             hx-swap="outerHTML"
+             hx-push-url="true"{% endif %}>Siguiente</a>
+        {% else %}
+          <span class="page-link">Siguiente</span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+{% endif %}

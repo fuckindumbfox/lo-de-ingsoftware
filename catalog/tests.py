@@ -112,6 +112,33 @@ class ExerciseCatalogViewTests(TestCase):
         self.assertTemplateNotUsed(response, "base.html")
         self.assertContains(response, 'id="exercise-list"')
 
+    def test_list_paginates_and_htmx_links_target_the_partial(self):
+        Exercise.objects.bulk_create(
+            [Exercise(name=f"Ejercicio {index:02d}") for index in range(1, 31)]
+        )
+
+        first_page = self.client.get(reverse("catalog:exercise_list"))
+        self.assertEqual(len(first_page.context["exercises"]), 25)
+        self.assertEqual(first_page.context["page_obj"].number, 1)
+        self.assertContains(first_page, "Mostrando 1 a 25 de 32 registros")
+
+        second_page = self.client.get(
+            reverse("catalog:exercise_list"),
+            {"page": 2},
+        )
+        self.assertEqual(len(second_page.context["exercises"]), 7)
+
+        htmx_partial = self.client.get(
+            reverse("catalog:exercise_list"),
+            {"page": 2},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertTemplateUsed(htmx_partial, "catalog/_exercise_list.html")
+        self.assertTemplateNotUsed(htmx_partial, "base.html")
+        self.assertContains(htmx_partial, 'hx-target="#exercise-list"')
+        self.assertNotContains(htmx_partial, "??")
+        self.assertContains(htmx_partial, "Siguiente")
+
     def test_create_requires_a_name(self):
         response = self.client.post(
             reverse("catalog:exercise_create"),

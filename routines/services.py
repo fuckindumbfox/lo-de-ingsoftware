@@ -1,5 +1,8 @@
+import html
+import re
 from datetime import timedelta
 
+import markdown
 from django.conf import settings
 from django.db import transaction
 from openai import OpenAI, OpenAIError
@@ -9,6 +12,30 @@ from catalog.models import Exercise
 from .models import Routine, RoutineItem
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+
+_HTML_URL_ATTRIBUTE = re.compile(r'(?i)\b(href|src)="([^"]*)"')
+_SAFE_URL_PREFIXES = ("http://", "https://", "mailto:", "/", "#", "?")
+
+
+def _sanitize_url_attribute(match):
+    """Keep safe link targets and neutralize dangerous URL schemes."""
+    attribute, url = match.groups()
+    normalized = re.sub(r"[\s\x00-\x1f]+", "", html.unescape(url)).lower()
+    if normalized.startswith("//") or not normalized.startswith(_SAFE_URL_PREFIXES):
+        return f'{attribute}="#"'
+    return match.group(0)
+
+
+def render_ai_markdown(text):
+    """Render AI Markdown after neutralizing raw HTML and unsafe URLs.
+
+    ``python-markdown`` passes raw HTML through unchanged, so the text is
+    escaped before rendering. Links are restricted to http(s), mailto and
+    relative anchors to block ``javascript:``/``data:`` payloads.
+    """
+    escaped = html.escape(text or "", quote=False)
+    rendered = markdown.markdown(escaped)
+    return _HTML_URL_ATTRIBUTE.sub(_sanitize_url_attribute, rendered)
 
 
 class AIServiceError(Exception):
